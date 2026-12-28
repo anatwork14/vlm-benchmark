@@ -1,0 +1,25 @@
+{
+  "dataset_summary": {
+    "font_file": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "generator_version": "p2.3-synth-v1.0",
+    "languages": [
+      "vi",
+      "en"
+    ],
+    "originals": 100,
+    "rendered_images": 400,
+    "requests_per_model": 1600,
+    "seed": "docfaith-p2-3-independent-synth-2026",
+    "tasks": [
+      "document_ocr",
+      "kie_standard",
+      "answer_only_vqa",
+      "grounded_vqa"
+    ],
+    "template_families": 10
+  },
+  "images_count": 400,
+  "images_sha256": "35de3feb270079bd17a7f6e79e535f8cad5253099441711ff2268c8a4943b518",
+  "manifest_sha256": "5f75bf7d127b1499ac93d96c749c1b35b6b7c1f6287d5b5deac8da2a760cfd06",
+  "requests_sha256": "0d3b67fb28f05a94db9929247eca685508cc4b2b90626245fc3670e0638ac006"
+}
