@@ -11,6 +11,8 @@ from .evaluate import load, require
 
 def run(requests, output, predict):
     root = Path(requests).resolve().parent
+    require(not (root / "manifest_candidates.jsonl").exists(),
+            "candidate pool is isolated; use a separately reviewed release")
     records = load(requests)
     with open(output, "x", encoding="utf8") as f:
         for key, row in records.items():
