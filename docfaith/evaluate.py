@@ -62,11 +62,16 @@ def check_box(b, w, h):
     )
 
 
-def validate(path):
+def validate(path, *, allow_unverified=False):
     rows = load(path)
     root = Path(path).resolve().parent
     dims = {}
     hashes = {}
+    allowed_pii = (
+        ("redacted_verified", "no_pii_verified", "unknown", "potential_pii_flagged", "pending_review")
+        if allow_unverified
+        else ("redacted_verified", "no_pii_verified")
+    )
     for key, r in rows.items():
         require(
             all(
@@ -89,7 +94,7 @@ def validate(path):
             "missing metadata " + key,
         )
         require(
-            r.get("pii_status") in ("redacted_verified", "no_pii_verified")
+            r.get("pii_status") in allowed_pii
             and r.get("origin") in ("real", "synthetic")
             and r.get("source_access") in ("public", "restricted", "internal"),
             "unchecked data " + key,
