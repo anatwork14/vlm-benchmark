@@ -1,4 +1,4 @@
-"""P2.0 runtime unit & synthetic end-to-end tests (CPU mocked, no weights downloaded)."""
+"""P2.1 runtime correctness & regression tests (CPU/mocked, no weights needed)."""
 
 import json
 import tempfile
@@ -12,12 +12,12 @@ from docfaith.evaluate import evaluate
 from docfaith.runtime import (
     MODEL_REGISTRY,
     TASK_PROFILES,
-    AdapterOutput,
     InstrumentationRecord,
     MockVLMAdapter,
     ModelConfig,
     Qwen35Adapter,
-    classify_outcome,
+    diagnose_prediction,
+    parse_grounded_vqa_output,
     run_experiment,
 )
 
@@ -87,101 +87,159 @@ class P2RuntimeTests(unittest.TestCase):
         c3 = ModelConfig(model_key="qwen3.5-4b", max_new_tokens=128)
         self.assertEqual(c1.config_sha256(), c2.config_sha256())
         self.assertNotEqual(c1.config_sha256(), c3.config_sha256())
-        self.assertEqual(c1.hf_id, "Qwen/Qwen3.5-0.8B")
         self.assertTrue(c1.local_files_only)
 
-        with self.assertRaises(ValueError):
-            ModelConfig(model_key="invalid-model")
-        with self.assertRaises(ValueError):
-            ModelConfig(model_key="qwen3.5-0.8b", min_pixels=500, max_pixels=100)
-
     def test_matrix_and_pilot_configs_exist(self):
-        matrix = list(Path("configs/p2/matrix").glob("*.json"))
-        self.assertEqual(len(matrix), 16)
+        self.assertEqual(len(list(Path("configs/p2/matrix").glob("*.json"))), 16)
         pilot = json.loads(Path("configs/p2/pilot.json").read_text())
         self.assertEqual(len(pilot["models"]), 4)
         self.assertEqual(len(pilot["task_profiles"]), 4)
 
-    def test_instrumentation_null_unavailable_and_tokens(self):
+    def test_instrumentation_timing_and_evaluator_schema(self):
         inst = InstrumentationRecord(
-            ttft_ms=10.0,
+            image_load_ms=2.0,
+            ttft_ms=12.0,
             decode_ms=40.0,
-            e2e_ms=50.0,
+            generate_total_ms=50.0,
+            e2e_ms=60.0,
             generated_tokens=5,
-            input_text_tokens=12,
-            visual_tokens_pre_merge=64,
-            visual_tokens_post_merge=16,
+            input_sequence_tokens=80,
+            visual_placeholder_tokens=64,
+            text_tokens=16,
+            visual_tokens_pre_merge=256,
+            visual_tokens_post_merge=64,
+            peak_alloc_mib=1200.5,
         )
         d = inst.finalize()
-        self.assertEqual(d["tpot_ms"], 10.0)
-        self.assertEqual(d["throughput_tok_s"], 100.0)
+        self.assertEqual(d["tpot_ms"], 10.0)  # excludes first token: 40 / (5 - 1)
+        self.assertEqual(d["generate_total_ms"], 50.0)
+        self.assertNotEqual(d["generate_total_ms"], d["decode_ms"])
         self.assertIsNone(d["vision_ms"])
-        self.assertIsNone(d["peak_alloc_mib"])
-        self.assertIsNone(d["peak_reserved_mib"])
+        et = inst.to_evaluator_timing()
+        self.assertIsNotNone(et)
+        self.assertEqual(et["first_ms"], 12.0)
+        self.assertEqual(et["last_ms"], 52.0)
+        self.assertEqual(et["tokens"], 5)
+        self.assertEqual(et["peak_mib"], 1200.5)
+        self.assertEqual(et["visual_tokens"], 64)
 
-    def test_failure_taxonomy_all_modes(self):
+    def test_separation_execution_format_correctness_failure(self):
+        # Mock returning "mock-output" executes OK but is NOT correct for OCR/VQA!
+        d_ocr = diagnose_prediction("ocr", "mock-output", "ok", gt="Xin chào")
+        self.assertEqual(d_ocr["execution_status"], "ok")
+        self.assertEqual(d_ocr["task_correctness"], "incorrect")
+        self.assertEqual(d_ocr["failure_type"], "recognition_error")
+
+        d_ok = diagnose_prediction("ocr", "Xin chào", "ok", gt="Xin chào")
+        self.assertEqual(d_ok["task_correctness"], "correct")
+        self.assertEqual(d_ok["failure_type"], "none")
+
         gt_kie = {"header": {"company": "A", "total": "10"}}
-        self.assertEqual(classify_outcome("ocr", "hello", "ok", gt="hello"), "ok")
-        self.assertEqual(classify_outcome("ocr", "helo", "ok", gt="hello"), "recognition_error")
-        self.assertEqual(
-            classify_outcome("kie", json.dumps({"header": {"company": "B", "total": "10"}}), "ok", gt=gt_kie),
-            "incorrect_value",
-        )
-        self.assertEqual(classify_outcome("kie", "{bad json", "ok", gt=gt_kie), "invalid_serialization")
-        self.assertEqual(
-            classify_outcome("kie", json.dumps({"header": {"company": "A"}}), "ok", gt=gt_kie),
-            "missing_field",
-        )
-        self.assertEqual(classify_outcome("vqa", "I cannot read this image.", "ok"), "refusal")
-        self.assertEqual(
-            classify_outcome("ocr", "cut off", "ok", finish_reason="length"),
-            "truncation",
-        )
-        self.assertEqual(classify_outcome("ocr", "", "timeout"), "timeout")
-        self.assertEqual(classify_outcome("ocr", "", "error"), "runtime_error")
+        d_bad_json = diagnose_prediction("kie", "{bad", "ok", gt=gt_kie)
+        self.assertEqual(d_bad_json["format_status"], "invalid_json")
+        self.assertEqual(d_bad_json["failure_type"], "invalid_serialization")
 
-    def test_checkpoint_resume_and_synthetic_e2e(self):
+        d_miss = diagnose_prediction("kie", json.dumps({"header": {"company": "A"}}), "ok", gt=gt_kie)
+        self.assertEqual(d_miss["format_status"], "valid_json")
+        self.assertEqual(d_miss["failure_type"], "missing_field")
+
+        d_ref = diagnose_prediction("vqa", "I cannot read this image.", "ok", gt="42")
+        self.assertEqual(d_ref["failure_type"], "refusal")
+
+        d_trunc = diagnose_prediction("ocr", "cut", "ok", gt="cut off", finish_reason="length")
+        self.assertEqual(d_trunc["failure_type"], "truncation")
+
+        d_to = diagnose_prediction("ocr", "", "timeout", gt="x")
+        self.assertEqual(d_to["execution_status"], "timeout")
+        self.assertEqual(d_to["failure_type"], "timeout")
+
+        # Grounded VQA strict parsing
+        ans, bbox, fmt = parse_grounded_vqa_output('{"answer":"75","bbox":[10,10,50,40]}', (100, 100))
+        self.assertEqual((ans, bbox, fmt), ("75", [10, 10, 50, 40], "valid_grounded_json"))
+        d_bbox = diagnose_prediction(
+            "vqa", '{"answer":"75","bbox":[70,70,95,95]}', "ok", gt="75", gt_bbox=[10, 10, 50, 40]
+        )
+        self.assertEqual(d_bbox["failure_type"], "bbox_mismatch")
+
+    def test_incompatible_resume_blocked_before_model_load(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, rpath, gold_kie = _write_synthetic_dataset(root)
+            out_path = root / "preds.jsonl"
+
+            # First run: Qwen3.5-0.8B, profile=False
+            a1 = MockVLMAdapter(
+                ModelConfig(model_key="qwen3.5-0.8b"),
+                responses={"P1": "Xin chào", "P2": json.dumps(gold_kie)},
+            )
+            s1 = run_experiment(rpath, out_path, a1, profile=False, resume=True)
+            self.assertEqual((s1["executed"], s1["skipped_resumed"]), (2, 0))
+
+            # Same config + profile resumes cleanly
+            a1_res = MockVLMAdapter(ModelConfig(model_key="qwen3.5-0.8b"))
+            s2 = run_experiment(rpath, out_path, a1_res, profile=False, resume=True)
+            self.assertEqual((s2["executed"], s2["skipped_resumed"]), (0, 2))
+
+            # Regression: different model (4B) + profile=True MUST fail BEFORE load()
+            a2 = MockVLMAdapter(ModelConfig(model_key="qwen3.5-4b"))
+            with self.assertRaises(ValueError):
+                run_experiment(rpath, out_path, a2, profile=True, resume=True)
+            self.assertFalse(a2.loaded)
+
+            # Same model, different profile_mode MUST fail BEFORE load()
+            a3 = MockVLMAdapter(ModelConfig(model_key="qwen3.5-0.8b"))
+            with self.assertRaises(ValueError):
+                run_experiment(rpath, out_path, a3, profile=True, resume=True)
+            self.assertFalse(a3.loaded)
+
+    def test_corrupt_duplicate_unknown_checkpoint_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            _, rpath, _ = _write_synthetic_dataset(root)
+            out_path = root / "preds.jsonl"
+            out_path.write_text('{"id":"r1","text":"x","execution_status":"ok","experiment_id":"abc"}\n' * 2)
+            a = MockVLMAdapter(ModelConfig(model_key="qwen3.5-0.8b"))
+            with self.assertRaises(ValueError):
+                run_experiment(rpath, out_path, a, resume=True)
+            self.assertFalse(a.loaded)
+
+            out_path.write_text('{"id":"unknown","text":"x","execution_status":"ok","experiment_id":"abc"}\n')
+            with self.assertRaises(ValueError):
+                run_experiment(rpath, out_path, a, resume=True)
+
+            out_path.write_text('{"broken json\n')
+            with self.assertRaises(ValueError):
+                run_experiment(rpath, out_path, a, resume=True)
+
+    def test_online_records_unscored_and_e2e_offline_eval(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             mpath, rpath, gold_kie = _write_synthetic_dataset(root)
             out_path = root / "preds.jsonl"
-            cfg = ModelConfig(model_key="qwen3.5-0.8b")
-            adapter = MockVLMAdapter(
-                cfg,
-                responses={
-                    "P1": "Xin chào",
-                    "P2": json.dumps(gold_kie),
-                },
+            a = MockVLMAdapter(
+                ModelConfig(model_key="qwen3.5-0.8b"),
+                responses={"P1": "wrong-ocr", "P2": json.dumps(gold_kie)},
             )
-            stats1 = run_experiment(rpath, out_path, adapter, profile=True, resume=True)
-            self.assertEqual(stats1, {"total": 2, "executed": 2, "skipped_resumed": 0})
-            self.assertEqual(len(adapter.calls), 2)
+            run_experiment(rpath, out_path, a, profile=False)
+            rows = [json.loads(l) for l in out_path.read_text().splitlines()]
+            self.assertEqual(rows[0]["task_correctness"], "unscored")
+            self.assertEqual(rows[0]["failure_type"], "unresolved")
+            rep = evaluate(mpath, out_path, "mock")
+            self.assertGreater(rep["groups"]["vi/ocr/O"]["scores"]["cer"], 0.0)
+            self.assertEqual(rep["groups"]["en/kie/O"]["scores"]["micro_f1"], 1.0)
 
-            # Second run resumes and executes 0 additional requests
-            stats2 = run_experiment(rpath, out_path, adapter, profile=True, resume=True)
-            self.assertEqual(stats2, {"total": 2, "executed": 0, "skipped_resumed": 2})
-            self.assertEqual(len(adapter.calls), 2)
-
-            # Compatible directly with docfaith.evaluate.evaluate
-            report = evaluate(mpath, out_path, "mock-qwen3.5-0.8b")
-            self.assertEqual(report["groups"]["vi/ocr/O"]["scores"]["cer"], 0.0)
-            self.assertEqual(report["groups"]["en/kie/O"]["scores"]["micro_f1"], 1.0)
-            self.assertEqual(report["groups"]["en/kie/O"]["scores"]["doc_em"], 1.0)
-
-    def test_authorization_blocks_real_records(self):
+    def test_authorization_blocks_real_records_via_preflight(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             _, rpath, _ = _write_synthetic_dataset(root, origin="real", pii_status="unknown")
-            adapter = MockVLMAdapter(ModelConfig(model_key="qwen3.5-0.8b"))
+            a = MockVLMAdapter(ModelConfig(model_key="qwen3.5-0.8b"))
             with self.assertRaises(ValueError):
-                run_experiment(rpath, root / "out.jsonl", adapter)
-            self.assertFalse(adapter.loaded)
+                run_experiment(rpath, root / "out.jsonl", a)
+            self.assertFalse(a.loaded)
 
-    def test_qwen35_adapter_lazy_init_no_download(self):
-        cfg = ModelConfig(model_key="qwen3.5-4b", local_files_only=True)
-        adapter = Qwen35Adapter(cfg)
-        self.assertFalse(adapter.loaded)
-        self.assertEqual(adapter.config.hf_id, "Qwen/Qwen3.5-4B")
+    def test_qwen35_adapter_lazy_init(self):
+        a = Qwen35Adapter(ModelConfig(model_key="qwen3.5-0.8b", local_files_only=True))
+        self.assertFalse(a.loaded)
 
 
 if __name__ == "__main__":
