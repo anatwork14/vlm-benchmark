@@ -105,6 +105,9 @@ def validate(path, *, allow_unverified=False):
             and r["variant"] in ("O", "S", "T", "R"),
             key,
         )
+        if not allow_unverified:
+            require(r["origin"] == "synthetic" and r["split"] != "p1_candidate",
+                    "real or candidate records are isolated")
         g = r.get("gt")
         kprof = r.get("kie_profile")
         if kprof is not None:

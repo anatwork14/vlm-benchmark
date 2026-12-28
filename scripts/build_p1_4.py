@@ -849,6 +849,7 @@ def build_p1_4(
             for v in validation_results.values()
         ),
         "INFERENCE_AUTHORIZED": False,
+            "CROSS_PROJECT_CLEARANCE": "BLOCKED_PENDING_LINEAGE_REVIEW",
         "approved_for_inference": 0,
         "datasets": {
             "vietfin_region_ocr": vf_ocr_stats,
@@ -905,6 +906,7 @@ def build_p1_4(
             "phase": "P1.4",
             "ENGINEERING_READY": readiness["ENGINEERING_READY"],
             "INFERENCE_AUTHORIZED": False,
+            "CROSS_PROJECT_CLEARANCE": "BLOCKED_PENDING_LINEAGE_REVIEW",
             "outputs_sha256": inventory,
         },
     )

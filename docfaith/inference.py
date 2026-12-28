@@ -6,12 +6,31 @@ from time import perf_counter
 
 from PIL import Image
 
-from .evaluate import load, require
+from .evaluate import load, require, validate
+
+
+def preflight(requests):
+    """The current release supports verified synthetic controls only."""
+    root = Path(requests).resolve().parent
+    manifest = root / "manifest.jsonl"
+    require(not (root / "manifest_candidates.jsonl").exists(),
+            "candidate pool is isolated")
+    require(manifest.is_file(), "missing companion manifest")
+    rows = load(manifest)
+    require(all(r.get("origin") == "synthetic" and r.get("split") != "p1_candidate"
+                for r in rows.values()), "real or candidate records are isolated")
+    validate(manifest)
+    records = load(requests)
+    require(rows.keys() == records.keys(), "request inventory mismatch")
+    fields = ("id", "image", "task", "prompt", "language")
+    for key, req in records.items():
+        require(req == {k: rows[key][k] for k in fields}, "request mismatch")
+    return records
 
 
 def run(requests, output, predict):
     root = Path(requests).resolve().parent
-    records = load(requests)
+    records = preflight(requests)
     with open(output, "x", encoding="utf8") as f:
         for key, row in records.items():
             require(

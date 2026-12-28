@@ -23,3 +23,9 @@ echo "[4/4] Running full unit + end-to-end integration test suite..."
 .venv-data/bin/python -m unittest discover -s tests -v
 
 echo "Done. See private/p1/p1-4-v1/readiness_report.json and private/p1/p1-4-v1/review_ui/index.html"
+
+# This is an engineering check, never a data release.
+args=()
+if [[ -n "${STARLIGHT_IMAGES:-}" ]]; then args+=(--starlight "$STARLIGHT_IMAGES"); fi
+if [[ -n "${BIND_IMAGES:-}" ]]; then args+=(--bind "$BIND_IMAGES"); fi
+.venv-data/bin/python -m scripts.isolation "${args[@]}"
