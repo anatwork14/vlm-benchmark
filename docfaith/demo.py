@@ -80,7 +80,13 @@ def generate(folder, config, font):
                 }
                 if task == "vqa":
                     sample["bbox"] = box
+                    sample["task_profile"] = "answer_only_vqa"
                     answer["bbox"] = box
+                elif task == "ocr":
+                    sample["task_profile"] = "document_ocr"
+                elif task == "kie":
+                    sample["task_profile"] = "kie_standard"
+                    sample["kie_profile"] = "header_with_line_items"
                 samples.append(sample)
                 oracle.append(answer)
                 baseline.append({"id": key, "text": "75" if task == "vqa" else ""})

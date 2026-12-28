@@ -7,13 +7,18 @@ if [ ! -x .venv-runtime/bin/python ]; then
   exit 1
 fi
 
-OUT="${1:-runs/p2_2_repro}"
+OUT="${1:-runs/p2_synth_$(date -u +%Y%m%dT%H%M%SZ)}"
 REV="2fc06364715b967f1860aea9cf38778875588b17"
-rm -rf "$OUT"
-.venv-runtime/bin/docfaith demo "$OUT"
+if [ ! -f "$OUT/manifest.jsonl" ]; then
+  if [ -e "$OUT" ]; then
+    echo "Refusing to overwrite existing directory without manifest.jsonl: $OUT" >&2
+    exit 1
+  fi
+  .venv-runtime/bin/docfaith demo "$OUT"
+fi
 
 .venv-runtime/bin/python - "$OUT" "$REV" <<'EOF'
-import json, sys, statistics
+import json, sys
 from pathlib import Path
 from PIL import Image
 from docfaith.runtime import ModelConfig, Qwen35Adapter, run_experiment
@@ -42,26 +47,11 @@ img = Image.open(out / "en-O.png").convert("RGB")
 for _ in range(3):
     adapter.predict(img, "What is A's price?", profile=False)
 
-# Full clean run
+# Safe resumable clean run (never deletes existing outputs)
 clean_path = out / "preds_clean.jsonl"
-run_experiment(out / "requests.jsonl", clean_path, adapter, profile=False, resume=False)
+stats = run_experiment(out / "requests.jsonl", clean_path, adapter, profile=False, resume=True)
+print("RUN_STATS:", stats)
 rep = evaluate(out / "manifest.jsonl", clean_path, f"Qwen3.5-0.8B@{rev[:8]}")
 (out / "report_clean.json").write_text(json.dumps(rep, indent=2) + "\n")
-
-# Alternating clean/profile timing benchmark (5 repeats per task)
-reqs = {json.loads(l)["id"]: json.loads(l) for l in (out / "requests.jsonl").read_text().splitlines()}
-selected = ["en-O-ocr", "vi-O-ocr", "en-O-vqa", "vi-O-vqa", "en-O-kie"]
-timing_rows = []
-for rep_i in range(5):
-    order = (False, True) if rep_i % 2 == 0 else (True, False)
-    for prof in order:
-        for rid in selected:
-            r = reqs[rid]
-            im = Image.open(out / r["image"]).convert("RGB")
-            res = adapter.predict(im, r["prompt"], profile=prof)
-            d = res.instrumentation.finalize()
-            timing_rows.append({"rep": rep_i, "profile": prof, "id": rid, "task": r["task"], **d})
-
-(out / "alternating_timing.json").write_text(json.dumps(timing_rows, indent=2) + "\n")
-print("Wrote", out / "report_clean.json", "and", out / "alternating_timing.json")
+print("Wrote", out / "report_clean.json")
 EOF

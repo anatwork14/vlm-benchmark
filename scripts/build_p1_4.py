@@ -734,6 +734,7 @@ def build_p1_4(
                 "origin": "real",
                 "source_access": "restricted",
                 "pii_status": pii_status,
+                "task_profile": "answer_only_vqa",
                 "gt": row["gt"],
             }
         )
@@ -762,6 +763,7 @@ def build_p1_4(
                 "origin": "real",
                 "source_access": "restricted",
                 "pii_status": pii_status,
+                "task_profile": "grounded_vqa",
                 "gt": row["gt"],
                 "bbox_1000": ans0["bbox_1000"],
                 "bbox": ans0["bbox_px"],
