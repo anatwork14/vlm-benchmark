@@ -6,7 +6,7 @@ from pathlib import Path
 from .compare import compare
 from .demo import generate
 from .evaluate import evaluate, validate
-from .inference import run
+from .inference import preflight, run
 
 
 def main():
@@ -36,6 +36,7 @@ def main():
     elif a.cmd == "validate":
         print(len(validate(a.manifest)), "records")
     elif a.cmd == "infer":
+        preflight(a.requests)
         module, fn = a.adapter.split(":", 1)
         run(a.requests, a.output, getattr(import_module(module), fn))
     elif a.cmd == "score":

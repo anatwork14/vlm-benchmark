@@ -62,11 +62,16 @@ def check_box(b, w, h):
     )
 
 
-def validate(path):
+def validate(path, *, allow_unverified=False):
     rows = load(path)
     root = Path(path).resolve().parent
     dims = {}
     hashes = {}
+    allowed_pii = (
+        ("redacted_verified", "no_pii_verified", "unknown", "potential_pii_flagged", "pending_review")
+        if allow_unverified
+        else ("redacted_verified", "no_pii_verified")
+    )
     for key, r in rows.items():
         require(
             all(
@@ -89,7 +94,7 @@ def validate(path):
             "missing metadata " + key,
         )
         require(
-            r.get("pii_status") in ("redacted_verified", "no_pii_verified")
+            r.get("pii_status") in allowed_pii
             and r.get("origin") in ("real", "synthetic")
             and r.get("source_access") in ("public", "restricted", "internal"),
             "unchecked data " + key,
@@ -100,9 +105,19 @@ def validate(path):
             and r["variant"] in ("O", "S", "T", "R"),
             key,
         )
+        if not allow_unverified:
+            require(r["origin"] == "synthetic" and r["split"] != "p1_candidate",
+                    "real or candidate records are isolated")
         g = r.get("gt")
+        kprof = r.get("kie_profile")
+        if kprof is not None:
+            require(
+                r["task"] == "kie"
+                and kprof in ("header_only", "header_with_line_items"),
+                "invalid kie_profile " + key,
+            )
         require(
-            valid_gold(g)
+            valid_gold(g, profile=kprof)
             if r["task"] == "kie"
             else isinstance(g, str) and (r["task"] == "ocr" or bool(g)),
             "bad gold " + key,
@@ -143,7 +158,7 @@ def score(r, p):
     if r["task"] == "ocr":
         c = ocr(g, t, r["language"] == "vi")
     elif r["task"] == "kie":
-        c = kie(g, t)
+        c = kie(g, t, profile=r.get("kie_profile"))
     else:
         if "bbox" in p:
             require(check_box(p["bbox"], *r["_size"]), "invalid predicted box")

@@ -31,7 +31,17 @@ def compare(a, b, group, metric, reps=10000, seed=42, k=1):
     task = group.split("/")[1]
     sign = (
         -1
-        if metric in {"cer", "bcer", "wer", "ffhr", "collision_rate", "collision_share"}
+        if metric
+        in {
+            "cer",
+            "bcer",
+            "wer",
+            "ffhr",
+            "collision_rate",
+            "collision_share",
+            "invalid_json_rate",
+            "missing_field_rate",
+        }
         or metric.startswith("der_")
         else 1
     )

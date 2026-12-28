@@ -134,7 +134,24 @@ def valid_header(x):
     )
 
 
-def valid_gold(g):
+def valid_gold_header_only(g):
+    return (
+        isinstance(g, dict)
+        and set(g) == {"header"}
+        and valid_header(g["header"])
+        and bool(g["header"])
+    )
+
+
+def valid_gold(g, profile=None):
+    if profile == "header_only":
+        return valid_gold_header_only(g)
+    if profile == "header_with_line_items":
+        return _valid_gold_with_items(g)
+    return _valid_gold_with_items(g)
+
+
+def _valid_gold_with_items(g):
     return (
         isinstance(g, dict)
         and set(g) == {"header", "line_items"}
@@ -152,8 +169,79 @@ def valid_gold(g):
     )
 
 
-def kie(g, raw):
-    if not valid_gold(g):
+def _norm_field(s):
+    return " ".join(nfc(s).casefold().split()) if isinstance(s, str) else s
+
+
+def kie_header_only(g, raw):
+    """Score header-only KIE (e.g. SROIE company/address/date/total)."""
+    if not valid_gold_header_only(g):
+        raise ValueError("invalid header_only gold")
+    c = Counter()
+    try:
+        p = parse(raw)
+        c["parsed"] = 1
+    except ValueError:
+        p = None
+    gh = g["header"]
+    valid = (
+        isinstance(p, dict)
+        and set(p) == {"header"}
+        and valid_header(p["header"])
+        and set(p["header"]) == set(gh)
+    )
+    c["valid"] = int(valid)
+    ph = p["header"] if valid else {}
+    pool = {v for v in gh.values() if v}
+
+    norm_all_ok = valid
+    for k in sorted(gh.keys() | ph.keys()):
+        u, v = gh.get(k), ph.get(k)
+        if k in gh:
+            c[f"field_{k}_support"] += 1
+        if k in gh and (k not in ph or ph.get(k) is None or ph.get(k) == ""):
+            c["missing_field"] += 1
+            c[f"field_{k}_missing"] += 1
+        if k in gh and u is None:
+            c.update(
+                null=1, fill=int(v not in ("", None)), missing_null=int(k not in ph)
+            )
+        if u is not None:
+            c["present"] += 1
+        if u is not None and u == v:
+            c["tp"] += 1
+            c[f"field_{k}_tp"] += 1
+            c[f"field_{k}_em"] += 1
+        else:
+            c["fn"] += int(u is not None)
+            c["fp"] += int(v is not None)
+            if u is not None:
+                c[f"field_{k}_fn"] += 1
+            if v is not None:
+                c[f"field_{k}_fp"] += 1
+            if u is not None and v:
+                c.update(wrong=1, collision=int(v in pool))
+
+        # Separate diagnostic normalized match (NFC + casefold + whitespace)
+        nu, nv = _norm_field(u), _norm_field(v)
+        if u is not None and nu == nv:
+            c["norm_tp"] += 1
+            c[f"field_{k}_norm_em"] += 1
+        else:
+            c["norm_fn"] += int(u is not None)
+            c["norm_fp"] += int(v is not None)
+            if k in gh:
+                norm_all_ok = False
+
+    c["doc_em"] = int(valid and gh == ph)
+    c["norm_doc_em"] = int(valid and norm_all_ok)
+    return c
+
+
+def kie(g, raw, profile=None):
+    if profile == "header_only" or (profile is None and valid_gold_header_only(g)):
+        return kie_header_only(g, raw)
+    if not _valid_gold_with_items(g):
         raise ValueError("invalid gold or ambiguous sku")
     c = Counter()
     try:
@@ -231,6 +319,50 @@ def iou(a, b):
     return inter / (area(a) + area(b) - inter)
 
 
+def summarize_header_only(c):
+    r = lambda a, b: ratio(c[a], c[b])
+    fields = sorted(
+        k[len("field_") : -len("_support")]
+        for k in c
+        if k.startswith("field_") and k.endswith("_support")
+    )
+    per_field = {}
+    f1s = []
+    for k in fields:
+        sup = c[f"field_{k}_support"]
+        ft = c[f"field_{k}_tp"]
+        ffp = c[f"field_{k}_fp"]
+        ffn = c[f"field_{k}_fn"]
+        ff1 = f1(ft, ffp, ffn)
+        if sup > 0 and ff1 is not None:
+            f1s.append(ff1)
+        per_field[k] = {
+            "support": sup,
+            "accuracy": ratio(c[f"field_{k}_em"], sup),
+            "field_em": ratio(c[f"field_{k}_em"], sup),
+            "field_norm_em": ratio(c[f"field_{k}_norm_em"], sup),
+            "field_f1": ff1,
+            "missing_rate": ratio(c[f"field_{k}_missing"], sup),
+        }
+    return {
+        "micro_f1": f1(c["tp"], c["fp"], c["fn"]),
+        "macro_f1": (sum(f1s) / len(f1s)) if f1s else None,
+        "doc_em": r("doc_em", "n"),
+        "parse_rate": r("parsed", "n"),
+        "schema_rate": r("valid", "n"),
+        "invalid_json_rate": ratio(c["n"] - c["parsed"], c["n"]),
+        "missing_field_rate": ratio(c["missing_field"], c["present"] + c["null"]),
+        "ffhr": r("fill", "null"),
+        "collision_rate": r("collision", "present"),
+        "collision_share": r("collision", "wrong"),
+        "normalized_diagnostic": {
+            "micro_f1": f1(c["norm_tp"], c["norm_fp"], c["norm_fn"]),
+            "doc_em": r("norm_doc_em", "n"),
+        },
+        "per_field": per_field,
+    }
+
+
 def summarize(task, c):
     r = lambda a, b: ratio(c[a], c[b])
     if task == "ocr":
@@ -247,6 +379,8 @@ def summarize(task, c):
             "d_coverage": r("d", "d_gt"),
         }
     if task == "kie":
+        if any(k.startswith("field_") and k.endswith("_support") for k in c):
+            return summarize_header_only(c)
         return {
             "micro_f1": f1(c["tp"], c["fp"], c["fn"]),
             "row_f1": f1(c["row_tp"], c["row_fp"], c["row_fn"]),
