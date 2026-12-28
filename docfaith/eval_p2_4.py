@@ -127,6 +127,13 @@ def _sku_price_pairs(obj: Any) -> Counter[tuple[str, str]]:
     items = None
     if isinstance(obj, dict) and isinstance(obj.get("line_items"), list):
         items = obj["line_items"]
+    elif (
+        isinstance(obj, list)
+        and len(obj) == 1
+        and isinstance(obj[0], dict)
+        and isinstance(obj[0].get("line_items"), list)
+    ):
+        items = obj[0]["line_items"]
     elif isinstance(obj, list):
         items = obj
     if items:
