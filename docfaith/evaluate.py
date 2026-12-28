@@ -160,18 +160,31 @@ def score(r, p):
     elif r["task"] == "kie":
         c = kie(g, t, profile=r.get("kie_profile"))
     else:
-        if "bbox" in p:
-            require(check_box(p["bbox"], *r["_size"]), "invalid predicted box")
-        correct = int(ok and nfc(g) == nfc(t))
-        c = Counter(em=correct, anls=anls(g, t))
-        if "bbox" in r:
+        t_eval = t
+        b_eval = p.get("bbox")
+        if r.get("task_profile") == "grounded_vqa" and ok:
+            from .runtime import parse_grounded_vqa_output
+
+            ans, bbox_parsed, fmt = parse_grounded_vqa_output(t, r["_size"])
+            if fmt == "valid_grounded_json":
+                t_eval = ans
+                b_eval = bbox_parsed
+            else:
+                t_eval = ""
+                b_eval = None
+        if b_eval is not None:
+            require(check_box(b_eval, *r["_size"]), "invalid predicted box")
+        correct = int(ok and nfc(g) == nfc(t_eval))
+        c = Counter(em=correct, anls=anls(g, t_eval))
+        # Only compute grounding metrics when bbox is requested / present on grounded VQA
+        if "bbox" in r and r.get("task_profile") != "answer_only_vqa":
             c.update(
-                grounded=1, joint=int(correct and iou(r["bbox"], p.get("bbox")) >= 0.5)
+                grounded=1, joint=int(correct and iou(r["bbox"], b_eval) >= 0.5)
             )
         if "visible_value" in p and p["visible_value"] is not None:
             c.update(
                 visible=1,
-                trace_right_output_wrong=int(trace_flag(g, p["visible_value"], t)),
+                trace_right_output_wrong=int(trace_flag(g, p["visible_value"], t_eval)),
             )
     c.update(n=1, completed=int(ok))
     return c

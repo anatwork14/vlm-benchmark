@@ -659,6 +659,9 @@ class Qwen35Adapter(BaseVLMAdapter):
             "do_sample": self.config.do_sample,
         }
         if self.config.do_sample:
+            torch.manual_seed(self.config.seed)
+            if use_cuda:
+                torch.cuda.manual_seed_all(self.config.seed)
             if self.config.temperature is not None:
                 gen_kwargs["temperature"] = self.config.temperature
             if self.config.top_p is not None:
@@ -716,10 +719,14 @@ class Qwen35Adapter(BaseVLMAdapter):
 
         gen_kwargs["stopping_criteria"] = StoppingCriteriaList([_FirstTokenTimer()])
 
+        t_gen_end = None
         try:
             with StageTimer(use_cuda=use_cuda) as t_gen:
                 with torch.inference_mode():
                     out_ids = self._model.generate(**inputs, **gen_kwargs)
+            if use_cuda:
+                torch.cuda.synchronize()
+            t_gen_end = perf_counter()
             inst.generate_total_ms = t_gen.elapsed_ms
         finally:
             for h in handles:
@@ -733,12 +740,9 @@ class Qwen35Adapter(BaseVLMAdapter):
             else:
                 inst.vision_ms = hook_times["vision_total_ms"]
 
-        if first_token_ts:
+        if first_token_ts and t_gen_end is not None:
             t_ft = first_token_ts[0]
             inst.ttft_ms = 1000.0 * (t_ft - t_all)
-            t_gen_end = t_all + (
-                (inst.preprocess_ms or 0.0) + (inst.h2d_ms or 0.0) + (inst.generate_total_ms or 0.0)
-            ) / 1000.0
             inst.decode_ms = max(0.0, 1000.0 * (t_gen_end - t_ft))
 
         with StageTimer(use_cuda=False) as t_parse:
