@@ -1,0 +1,25 @@
+{
+  "batch_size": 1,
+  "do_sample": false,
+  "local_files_only": true,
+  "models": [
+    "qwen3.5-0.8b",
+    "qwen3.5-2b",
+    "qwen3.5-4b",
+    "qwen3.5-9b"
+  ],
+  "name": "p2_pilot_runtime_and_memory_estimate",
+  "precision": "bf16",
+  "seed": 42,
+  "separate_clean_latency_and_profile_runs": true,
+  "status": "NOT_EXECUTED_AWAITING_WEIGHTS_AND_AUTHORIZATION",
+  "task_profiles": [
+    "region_ocr",
+    "kie_standard",
+    "vqa",
+    "grounded_vqa"
+  ],
+  "thinking_mode": false,
+  "timed_requests_per_task": 20,
+  "warmup_requests": 5
+}

@@ -1,0 +1,25 @@
+{
+  "config_sha256": "86a1fdfb1c509209fab59d709779928030bb370c17aab45914c6fdd74b5decd3",
+  "dataset_status_required": "authorized_allowlist_only",
+  "model": {
+    "attn_implementation": "sdpa",
+    "batch_size": 1,
+    "device": "auto",
+    "do_sample": false,
+    "hf_id": "Qwen/Qwen3.5-2B",
+    "local_files_only": true,
+    "max_new_tokens": 512,
+    "max_pixels": null,
+    "min_pixels": null,
+    "model_key": "qwen3.5-2b",
+    "precision": "bf16",
+    "revision": null,
+    "seed": 42,
+    "temperature": null,
+    "thinking_mode": false,
+    "top_p": null
+  },
+  "profile_mode": false,
+  "resume": true,
+  "task_profile": "kie_standard"
+}
