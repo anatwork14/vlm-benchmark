@@ -1,0 +1,54 @@
+candidate,reference,status
+VietFinTab (2026),https://huggingface.co/datasets/VietFinTabGroup/VietFinTab,pending_review
+MC-OCR 2021,https://aihub.vn/competitions/1,pending_review
+MC-OCR 2021,https://github.com/ndcuong91/MC_OCR,pending_review
+VAIPE 2022,https://github.com/hungcao0402/UIT4meow_VAIPE,pending_review
+ViInfographicVQA (2025/2026),https://github.com/duongtruongbinh/ViInfographicVQA,pending_review
+VietHTR-Line (2026),https://huggingface.co/datasets/5CD-AI/VietHTR-Line,pending_review
+ViOCRVQA,https://huggingface.co/datasets/huyhuy123/ViOCRVQA,pending_review
+ViOCRVQA,https://github.com/qhnhynmm/ViOCRVQA.git,pending_review
+VinText (VinAI),https://github.com/VinAIResearch/dict-guided,pending_review
+VinText (VinAI),https://huggingface.co/datasets/SEACrowd/vintext,pending_review
+ViTextVQA (UIT),https://huggingface.co/datasets/minhquan6203/ViTextVQA,pending_review
+ViTextVQA (UIT),https://github.com/minhquan6203/ViTextVQA-Dataset,pending_review
+OpenViVQA (VLSP),https://huggingface.co/datasets/uitnlp/OpenViVQA-dataset,pending_review
+NomNaOCR & nom-ocr-data,https://github.com/ds4v/NomNaOCR,pending_review
+NomNaOCR & nom-ocr-data,https://huggingface.co/datasets/Aerbote88/nom-ocr-data,pending_review
+HANDS-VNOnDB / UIT-HWDB,https://zenodo.org/records/23864366,pending_review
+HANDS-VNOnDB / UIT-HWDB,https://github.com/hieunghia-pat/UIT-HWDB-dataset,pending_review
+ReceiptBench (ACL 2026),https://github.com/wwwT0ri/ReceiptBench,pending_review
+CORD v2,https://huggingface.co/datasets/naver-clova-ix/cord-v2,pending_review
+SROIE (bản sửa lỗi),https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE,pending_review
+DocILE (ICDAR 2023),https://github.com/rossumai/docile,pending_review
+FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/FinTabNet.c,pending_review
+FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/pubtables-1m/blob/main/README.md,pending_review
+FATURA & Kleister-Charity,https://zenodo.org/records/8261508,pending_review
+FATURA & Kleister-Charity,https://github.com/ianozsvald/playgroup_202602_docextract,pending_review
+FUNSD & MIDV-2020,https://github.com/guillaumejaume/FUNSD,pending_review
+FUNSD & MIDV-2020,https://arxiv.org/pdf/2107.00396,pending_review
+Kleister-NDA,https://github.com/applicaai/kleister-nda,pending_review
+Medical Prescription (Synth),https://huggingface.co/datasets/chinmays18/medical-prescription-dataset/blob/main/medical_prescription_dataset.py,pending_review
+CubiCasa5k & FloorPlanCAD,https://github.com/cubicasa/cubicasa5k,pending_review
+CubiCasa5k & FloorPlanCAD,https://floorplancad.github.io/,pending_review
+OmniDocBench (CVPR 2025/2026),https://huggingface.co/datasets/opendatalab/OmniDocBench,pending_review
+DocLayNet,https://huggingface.co/datasets/docling-project/DocLayNet,pending_review
+UniMER-1M/Test & HME100K,https://huggingface.co/datasets/wanderkid/UniMER_Dataset,pending_review
+UniMER-1M/Test & HME100K,https://github.com/Phymond/HME100K,pending_review
+IAM v3.0 & CVL v1.1,https://fki.tic.heia-fr.ch/databases/download-the-iam-handwriting-database,pending_review
+IAM v3.0 & CVL v1.1,https://zenodo.org/records/1492267,pending_review
+HierText & TextOCR,https://github.com/google-research-datasets/hiertext,pending_review
+HierText & TextOCR,https://textvqa.org/textocr/download/,pending_review
+BLN600,https://huggingface.co/datasets/pykale/bln600-img-patch,pending_review
+ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/OS-Copilot/ScreenSpot-v2,pending_review
+ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/likaixin/ScreenSpot-Pro,pending_review
+TAT-DQA,https://huggingface.co/datasets/next-tat/TAT-DQA,pending_review
+MMDocBench,https://huggingface.co/datasets/next-tat/MMDocBench,pending_review
+MMLongBench-Doc,https://github.com/edinburghnlp/mmlongbench,pending_review
+XL-DocBench (2026),https://github.com/turbobeest/modelspec/blob/main/benchmarks/xl_docbench.md,pending_review
+SlideVQA,https://github.com/nttmdlab-nlp/SlideVQA,pending_review
+ChartQAPro (2025),https://huggingface.co/datasets/ahmed-masry/ChartQAPro,pending_review
+OCRBench v2 (NeurIPS 2025),https://huggingface.co/datasets/lmms-lab/OCRBench-v2,pending_review
+HallusionBench (CVPR 2024),https://openaccess.thecvf.com/content/CVPR2024/papers/Guan_HallusionBench_An_Advanced_Diagnostic_Suite_for_Entangled_Language_Hallucination_and_CVPR_2024_paper.pdf,pending_review
+ScreenQA,https://github.com/google-research-datasets/screen_qa,pending_review
+DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/lmms-lab-encoder/DocVQA/tree/main/InfographicVQA,pending_review
+DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/rubentito/mp-docvqa,pending_review

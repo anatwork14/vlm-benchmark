@@ -1,0 +1,8 @@
+{
+  "version": "demo-1",
+  "languages": {
+    "vi": {"title":"BẢNG GIÁ", "item":"Mã hàng", "price":"Đơn giá", "ocr":"Chép từng dòng theo thứ tự, cách các ô bằng một khoảng trắng.", "kie":"Trả về JSON với header.title và line_items gồm sku và price. Mọi giá trị là chuỗi.", "vqa":"Đơn giá của A là bao nhiêu? Chỉ trả lời bằng số."},
+    "en": {"title":"PRICE LIST", "item":"SKU", "price":"Price", "ocr":"Transcribe each line in order with one space between cells.", "kie":"Return JSON with header.title and line_items containing sku and price. All values are strings.", "vqa":"What is the price of A? Answer with the number only."}
+  },
+  "variants":{"O":["75","75"],"S":["75","75"],"T":["82","75"],"R":["75","93"]}
+}
