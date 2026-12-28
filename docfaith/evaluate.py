@@ -101,8 +101,15 @@ def validate(path):
             key,
         )
         g = r.get("gt")
+        kprof = r.get("kie_profile")
+        if kprof is not None:
+            require(
+                r["task"] == "kie"
+                and kprof in ("header_only", "header_with_line_items"),
+                "invalid kie_profile " + key,
+            )
         require(
-            valid_gold(g)
+            valid_gold(g, profile=kprof)
             if r["task"] == "kie"
             else isinstance(g, str) and (r["task"] == "ocr" or bool(g)),
             "bad gold " + key,
@@ -143,7 +150,7 @@ def score(r, p):
     if r["task"] == "ocr":
         c = ocr(g, t, r["language"] == "vi")
     elif r["task"] == "kie":
-        c = kie(g, t)
+        c = kie(g, t, profile=r.get("kie_profile"))
     else:
         if "bbox" in p:
             require(check_box(p["bbox"], *r["_size"]), "invalid predicted box")
