@@ -215,9 +215,32 @@ def classify_pair(a: dict, b: dict, *, text_sim: float | None = None,
     return {**base, "relation": "false_positive", "basis": "no_signal"}
 
 
+THUMB_N, BLOCK_T = 128, 28  # second-signal pixel check, see docs/p3/isolation_design.md
+
+
+def pixel_verifier(docs: list[dict], root: Path):
+    """verify(i, js) -> bool mask: is the worst 8x8-block mean absolute grey difference
+    of the 128x128 thumbnails below BLOCK_T? Complements the perceptual hashes."""
+    T = np.empty((len(docs), THUMB_N, THUMB_N), dtype=np.uint8)
+    for i, d in enumerate(docs):
+        with Image.open(Path(root) / d["image_path"]) as im:
+            T[i] = np.asarray(im.convert("L").resize((THUMB_N, THUMB_N), Image.Resampling.BOX))
+    k = THUMB_N // 8
+
+    def verify(i, js):
+        diff = np.abs(T[js].astype(np.int16) - T[i]).reshape(-1, k, 8, k, 8).mean(axis=(2, 4))
+        return diff.reshape(len(js), -1).max(axis=1) < BLOCK_T
+
+    return verify
+
+
 def internal_pairs(docs: list[dict], texts: dict[str, list[int]] | None = None,
-                   adjudicated: dict | None = None) -> list[dict]:
-    """All candidate pairs with any signal (vectorized). docs need perceptual_hashes."""
+                   adjudicated: dict | None = None, *, verify=None, stats: Counter | None = None) -> list[dict]:
+    """Candidate pairs (vectorized). docs need perceptual_hashes.
+
+    Identity/lineage groups are emitted as chains (same connected components, linear
+    size). With ``verify`` a perceptual pair is materialized only if >=2 hashes AND the
+    pixel check agree; the other hash matches are only counted in ``stats``."""
     n = len(docs)
     if n < 2:
         return []
@@ -235,16 +258,23 @@ def internal_pairs(docs: list[dict], texts: dict[str, list[int]] | None = None,
             byid[("u", d["upstream_source_id"])].append(i)
     cand = set()
     for idx in byid.values():
-        for x in range(len(idx)):
-            for y in range(x + 1, len(idx)):
-                cand.add((idx[x], idx[y]))
+        cand.update(zip(idx, idx[1:]))
     for i in range(n - 1):
         dd = np.bitwise_count(D[i + 1:] ^ D[i])
         aa = np.bitwise_count(A[i + 1:] ^ A[i])
         pp = np.bitwise_count(P[i + 1:] ^ P[i]) if has_p else np.full(n - i - 1, 99)
         hit = (dd <= DHASH_T).astype(int) + (aa <= AHASH_T) + (pp <= PHASH_T)
-        for j in np.nonzero(hit >= 1)[0]:
-            cand.add((i, i + 1 + int(j)))
+        if verify is None:
+            js = np.nonzero(hit >= 1)[0] + i + 1
+        else:
+            js = np.nonzero(hit >= 2)[0] + i + 1
+            n_two = len(js)
+            if n_two:
+                js = js[verify(i, js)]
+            if stats is not None:
+                stats["single_hash_only"] += int((hit == 1).sum())
+                stats["multi_hash_failed_pixel_check"] += n_two - len(js)
+        cand.update((i, int(j)) for j in js)
     out = []
     for i, j in sorted(cand):
         a, b = docs[i], docs[j]

@@ -30,7 +30,9 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, opaque_f
     root = projects_root()
     out = Path(out) if out else sub("isolation") / build.name
     out.mkdir(parents=True, exist_ok=True)
-    pairs = iso.internal_pairs(docs, adjudicated=adjudicated)
+    unlinked = Counter()
+    pairs = iso.internal_pairs(docs, adjudicated=adjudicated, verify=iso.pixel_verifier(docs, build),
+                               stats=unlinked)
     groups = iso.build_groups(docs, pairs)
     covs, hits_by_doc, per_ref = [], defaultdict(list), {}
     sealed = [str(root / s) for s in cfg["sealed_never_opened"]]
@@ -85,6 +87,7 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, opaque_f
     report = {"state": "BLOCKED_PENDING_LINEAGE_REVIEW", "cleared_for_transfer_or_confirmation": 0,
               "build": build.name, "documents": len(docs), "status_axes": axes,
               "internal_pair_relations": dict(pair_stats),
+              "unlinked_hash_matches": dict(unlinked),
               "exact_overlap_candidates": sorted(exact_ids), "derived_overlap_candidates": sorted(derived_ids),
               "missing_references": axes["missing_references"], "sealed_never_opened": cfg["sealed_never_opened"],
               "role_counts": dict(Counter(roles.values())),

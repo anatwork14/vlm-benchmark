@@ -8,6 +8,11 @@ S1 file SHA-256 · S2 decoded-pixel SHA-256 · S3 source/upstream id lineage · 
 ## Relations
 `exact_duplicate`, `derived_duplicate` (hash agreement plus text similarity>=0.9), `same_source_document`, `same_page_different_questions`, `same_template_different_content`, `similar_layout`, `false_positive`, `unresolved_relationship`. Human adjudication overrides the automatic label.
 
+## Internal audit: second signal and scale
+Perceptual hashes alone are not enough at this size. On build `p3-03824532cc` (38,318 images), grouping on two-of-three hash agreement chains 16,307 images into one group, mostly charts sharing a layout. An internal perceptual pair is therefore linked only if it also passes a pixel check: the worst 8x8-block mean absolute grey difference between 128x128 thumbnails is below 28. With the check the largest such cluster is 235 images.
+
+Calibration: 2,000 sampled images, each against a half-size, a JPEG-quality-50 and a 0.75-size copy of itself, scored 5.1 (median), 26.8 (99th percentile) and 48.6 (maximum). So about 1% of this kind of copy can be missed. Crops and other edits were not calibrated, and no pairs were inspected by eye. Hash matches that fail the check, and single-hash matches, are counted in `unlinked_hash_matches` and not stored. Identity and lineage groups are stored as chains, which gives the same connected components in linear size. Cross-project comparison is unchanged and has no pixel check.
+
 ## Propagation
 Two union-find groupings: *confirmed* (family plus exact/derived/same-source edges) and *conservative* (also unresolved edges). Splits use the conservative groups; a group takes the most restrictive role of any member, so a hold on one member holds the group.
 

@@ -16,7 +16,13 @@ SOURCES = Path("data/p3/acquisition_sources.json")
 
 
 def build_id(pins: dict) -> str:
-    return "p3-" + hashlib.sha256(json.dumps(pins, sort_keys=True).encode()).hexdigest()[:10]
+    """Source pins plus the transformation code, so a code change never reuses an old build."""
+    code = Path(__file__).parent
+    h = hashlib.sha256(json.dumps(pins, sort_keys=True).encode())
+    for f in sorted([*code.glob("*.py"), *code.glob("adapters/*.py")]):
+        h.update(f.read_bytes())
+    h.update(B.DECISIONS.read_bytes() if B.DECISIONS.exists() else b"")
+    return "p3-" + h.hexdigest()[:10]
 
 
 def acquire_all(only: list[str] | None = None) -> dict:
@@ -57,12 +63,25 @@ def cmd_prepare(a) -> int:
     if out.exists() and (out / "content_inventory.json").exists():
         print("build exists, skipping:", bid)
     else:
+        set_aside_partial(out)
         r = B.build([(n, root) for n, root, _ in ready], out, limit=a.limit)
         print("built", bid, r["documents"], r["tree_sha256"])
     (sub("canonical") / "LATEST").write_text(bid + "\n")
     bad = [k for k, v in status.items() if v["state"] != "ACQUIRED"]
     print("sources not acquired:", bad)
     return 0 if not bad else 1
+
+
+def set_aside_partial(out: Path) -> Path | None:
+    """An interrupted build has no content inventory. Rename it (never delete) so it can rerun."""
+    if not out.exists() or (out / "content_inventory.json").exists():
+        return None
+    n = 1
+    while (dest := out.with_name(f"{out.name}.partial-{n}")).exists():
+        n += 1
+    out.rename(dest)
+    print("set aside interrupted build:", dest.name)
+    return dest
 
 
 def latest() -> Path:

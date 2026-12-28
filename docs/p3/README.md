@@ -39,4 +39,4 @@ private/p3/{cache,raw,inventory,canonical,annotations,quarantine,isolation,revie
 5. **Selection never reads model outputs.** Pool selection uses metadata and SHA-256 order only.
 6. **Raw data stays private.** Public files here are code, synthetic tests and aggregate reports.
 
-Further reading: [source selection](source_selection_report.md), [schemas](schemas.md), [isolation design](isolation_design.md), [annotation protocol](annotation_protocol.md), [final readiness report](final_readiness_report.md), [dataset card draft](../../data/p3/DATASET_CARD.md).
+Further reading: [source selection](source_selection_report.md), [schemas](schemas.md), [isolation design](isolation_design.md), [annotation protocol](annotation_protocol.md), [final readiness report](final_readiness_report.md), [dataset card draft](../../data/p3/DATASET_CARD.md), [aggregate report](aggregate_report.md).
