@@ -1,0 +1,54 @@
+{
+  "_comment": "Version-pinned acquisition list. Inclusion here is NOT a scientific or licence clearance; see data/p3/source_decisions.json. Revisions are HF commit SHAs.",
+  "sources": [
+    {
+      "adapter": "VietFinTab",
+      "repo": "VietFinTabGroup/VietFinTab",
+      "revision": "6e41a8941ef78fb53c750c622151ce1f2c24c688",
+      "include_re": "^(README.md|metadata.jsonl|images/[^/]+/[^/]+|contents/[^/]+/[^/]+)$"
+    },
+    {
+      "adapter": "SROIE",
+      "repo": "jsdnrs/ICDAR2019-SROIE",
+      "revision": "bffe40c26759f3376ec2b3ae9031dbba54cd587c"
+    },
+    {
+      "adapter": "CORD",
+      "repo": "naver-clova-ix/cord-v2",
+      "revision": "7f0115a4b758a71d6473b8d085751692da2fef98"
+    },
+    {
+      "adapter": "MMDocBench",
+      "repo": "next-tat/MMDocBench",
+      "revision": "07a46c30261543695a23d062be4d99a08e4179f8"
+    },
+    {
+      "adapter": "TAT-DQA",
+      "repo": "next-tat/TAT-DQA",
+      "revision": "bc46208b22f0bfe47152c98fd0938d238ce868c2"
+    },
+    {
+      "adapter": "ChartQA",
+      "repo": "ahmed-masry/ChartQA",
+      "revision": "af8b6f5c08c95085271561c2a3f9d15f2b5a9031",
+      "include_re": "^(README.md|data/)"
+    },
+    {
+      "adapter": "VietnameseTableVQA",
+      "repo": "YuukiAsuna/VietnameseTableVQA",
+      "revision": "96a40888df28991b6fd81fe96875ba3ad2a3daac",
+      "include_re": "^(README.md|VNwtqa/)"
+    },
+    {
+      "adapter": "VnPDFFinancial",
+      "repo": "kiethuynhanh/vnpdf-financial-reports-dataset",
+      "revision": "09a2175b8c0512fde650805c9e4689509ceca62a"
+    },
+    {
+      "adapter": "FUNSD",
+      "repo": "nielsr/funsd",
+      "revision": "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5",
+      "blocked": "BLOCKED_LICENSE: no licence on the HF mirror and no retrievable official terms. 16 MB of raw files were fetched before the decision and are kept unconverted."
+    }
+  ]
+}

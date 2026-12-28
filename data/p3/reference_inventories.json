@@ -1,0 +1,28 @@
+{
+  "_comment": "Paths are relative to PROJECTS_ROOT (default: parent of the repo checkout). Only listed, non-sealed directories are fingerprinted. Anything not listed is reported as MISSING/UNKNOWN, never as clear.",
+  "required_references": ["STARLIGHT", "STARLIGHT-TEMPO", "STARLIGHT-Bench", "BIND", "BIND-Natural", "SCOPE", "P1"],
+  "references": {
+    "STARLIGHT": {
+      "basis": "P1 FINAL audit scanned these 8 non-confirm run dirs",
+      "dirs": ["trustworthy-vlm/runs/binding-dev48-50381", "trustworthy-vlm/runs/binding-rtx3060-smoke",
+               "trustworthy-vlm/runs/cord-unitprice-screen", "trustworthy-vlm/runs/starlight-corpus-recovery",
+               "trustworthy-vlm/runs/starlight-december", "trustworthy-vlm/runs/starlight-m1-route-value",
+               "trustworthy-vlm/runs/starlight-m2-assets", "trustworthy-vlm/runs/starlight-tritask-dev"]},
+    "STARLIGHT-TEMPO": {"basis": "no authorized local image directory found in P1 FINAL", "dirs": []},
+    "STARLIGHT-Bench": {"basis": "no authorized local image directory found in P1 FINAL", "dirs": []},
+    "BIND": {
+      "basis": "non-sealed dirs under data/ (P1 FINAL scanned 10); sealed bind_v14_pilot_eval_sealed is NEVER opened",
+      "dirs": ["data/BIND-Dataset-Package-v1", "data/BIND-Natural-v1/engineering_first10", "data/bind_p0b_synth96",
+               "data/bind_p0b_synth96_v2", "data/bind_p0b_synth96_v3", "data/bind_p0c_synth96_v4",
+               "data/bind_v13_diag_hard", "data/bind_v13_pilot_dev", "data/bind_v13_pilot_train",
+               "data/bind_v2_exploration_diag64", "data/bind_m4_0_previews"]},
+    "BIND-Natural": {"basis": "raw_private is sealed and never opened; only engineering_first10 is scanned (under BIND)", "dirs": []},
+    "SCOPE": {"basis": "SCOPE inventories are covered by the BIND data/ directories; no separate authorized directory", "dirs": []},
+    "P1": {
+      "basis": "P1 canonical inventory (own prior pool, read-only)",
+      "dirs": ["vlm-benchmark/private/p1/review-v1", "vlm-benchmark/private/p1/p1-3-v1/mmdoc_images"]}
+  },
+  "sealed_never_opened": ["trustworthy-vlm/runs/starlight-tritask-confirm", "data/bind_v14_pilot_eval_sealed",
+                          "data/BIND-Natural-v1/raw_private"],
+  "owner_opaque_exclusion_files": {"_comment": "Optional JSONL of {kind,value}. Absent => the sealed sets stay UNKNOWN."}
+}

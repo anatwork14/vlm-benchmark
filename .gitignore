@@ -12,3 +12,4 @@ private/
 *.parquet
 *.safetensors
 .venv-data/
+.venv-p3/
