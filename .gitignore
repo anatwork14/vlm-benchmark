@@ -11,3 +11,4 @@ private/
 *.jsonl
 *.parquet
 *.safetensors
+.venv-data/

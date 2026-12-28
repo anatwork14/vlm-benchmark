@@ -14,3 +14,6 @@ docfaith = "docfaith.__main__:main"
 
 [tool.setuptools]
 packages = ["docfaith"]
+
+[project.optional-dependencies]
+prepare = ["pyarrow>=16"]

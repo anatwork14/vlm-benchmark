@@ -21,6 +21,10 @@ Suppose A and B both cost 75. Returning 75 for A leaves the source ambiguous. As
 
 Selective accuracy requires four correct answers. A constant answer of 75 gets three of four questions right and fails this test. This is behavioral evidence. Component attribution requires additional interventions.
 
+## Prepare real data for local review
+
+Run `bash scripts/prepare.sh` from a checkout with Python 3.11+, curl and Bash. The [one-command guide](docs/prepare.md) explains the 300 candidate images, pinned source versions and verification limits. This is separate from the synthetic smoke test.
+
 ## Quick start
 
 Run from a checkout with Python 3.11+ and DejaVu Sans. On Linux the font package is often named `fonts-dejavu-core`. Pass `--font /path/to/font.ttf` to use another Vietnamese-capable font.

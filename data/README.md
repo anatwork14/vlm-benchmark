@@ -15,7 +15,7 @@ O and S are separate deterministic renders and may be pixel-identical. This test
 
 ## Source intake
 
-[sources.csv](sources.csv) is a discovery register. Its 53 links include mirrors, papers and project pages. Labels may group several related sources. They are unverified leads, not 53 approved datasets. The external data are neither bundled nor automatically downloaded.
+[sources.csv](sources.csv) is a discovery register. Its 53 links include mirrors, papers and project pages. Labels may group several related sources. They are unverified leads, not 53 approved datasets. No source images are bundled. The [preparation script](../docs/prepare.md) fetches three selected subsets on explicit invocation.
 
 Before accepting a source, record canonical owner, release, URL, split, checksums, language per example, annotation provenance, available ground truth, licensing for code/images/labels separately, permission for derivatives, redistribution and external API use. Check near duplicates and templates across splits. Record unknown training contamination explicitly. Use independent review and adjudication for new labels. Keep related edits, translations and pages in a common cluster. A public split can still contain personal data.
 

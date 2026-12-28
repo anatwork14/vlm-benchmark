@@ -1,54 +1,54 @@
-candidate,reference,status
-VietFinTab (2026),https://huggingface.co/datasets/VietFinTabGroup/VietFinTab,pending_review
-MC-OCR 2021,https://aihub.vn/competitions/1,pending_review
-MC-OCR 2021,https://github.com/ndcuong91/MC_OCR,pending_review
-VAIPE 2022,https://github.com/hungcao0402/UIT4meow_VAIPE,pending_review
-ViInfographicVQA (2025/2026),https://github.com/duongtruongbinh/ViInfographicVQA,pending_review
-VietHTR-Line (2026),https://huggingface.co/datasets/5CD-AI/VietHTR-Line,pending_review
-ViOCRVQA,https://huggingface.co/datasets/huyhuy123/ViOCRVQA,pending_review
-ViOCRVQA,https://github.com/qhnhynmm/ViOCRVQA.git,pending_review
-VinText (VinAI),https://github.com/VinAIResearch/dict-guided,pending_review
-VinText (VinAI),https://huggingface.co/datasets/SEACrowd/vintext,pending_review
-ViTextVQA (UIT),https://huggingface.co/datasets/minhquan6203/ViTextVQA,pending_review
-ViTextVQA (UIT),https://github.com/minhquan6203/ViTextVQA-Dataset,pending_review
-OpenViVQA (VLSP),https://huggingface.co/datasets/uitnlp/OpenViVQA-dataset,pending_review
-NomNaOCR & nom-ocr-data,https://github.com/ds4v/NomNaOCR,pending_review
-NomNaOCR & nom-ocr-data,https://huggingface.co/datasets/Aerbote88/nom-ocr-data,pending_review
-HANDS-VNOnDB / UIT-HWDB,https://zenodo.org/records/23864366,pending_review
-HANDS-VNOnDB / UIT-HWDB,https://github.com/hieunghia-pat/UIT-HWDB-dataset,pending_review
-ReceiptBench (ACL 2026),https://github.com/wwwT0ri/ReceiptBench,pending_review
-CORD v2,https://huggingface.co/datasets/naver-clova-ix/cord-v2,pending_review
-SROIE (bản sửa lỗi),https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE,pending_review
-DocILE (ICDAR 2023),https://github.com/rossumai/docile,pending_review
-FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/FinTabNet.c,pending_review
-FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/pubtables-1m/blob/main/README.md,pending_review
-FATURA & Kleister-Charity,https://zenodo.org/records/8261508,pending_review
-FATURA & Kleister-Charity,https://github.com/ianozsvald/playgroup_202602_docextract,pending_review
-FUNSD & MIDV-2020,https://github.com/guillaumejaume/FUNSD,pending_review
-FUNSD & MIDV-2020,https://arxiv.org/pdf/2107.00396,pending_review
-Kleister-NDA,https://github.com/applicaai/kleister-nda,pending_review
-Medical Prescription (Synth),https://huggingface.co/datasets/chinmays18/medical-prescription-dataset/blob/main/medical_prescription_dataset.py,pending_review
-CubiCasa5k & FloorPlanCAD,https://github.com/cubicasa/cubicasa5k,pending_review
-CubiCasa5k & FloorPlanCAD,https://floorplancad.github.io/,pending_review
-OmniDocBench (CVPR 2025/2026),https://huggingface.co/datasets/opendatalab/OmniDocBench,pending_review
-DocLayNet,https://huggingface.co/datasets/docling-project/DocLayNet,pending_review
-UniMER-1M/Test & HME100K,https://huggingface.co/datasets/wanderkid/UniMER_Dataset,pending_review
-UniMER-1M/Test & HME100K,https://github.com/Phymond/HME100K,pending_review
-IAM v3.0 & CVL v1.1,https://fki.tic.heia-fr.ch/databases/download-the-iam-handwriting-database,pending_review
-IAM v3.0 & CVL v1.1,https://zenodo.org/records/1492267,pending_review
-HierText & TextOCR,https://github.com/google-research-datasets/hiertext,pending_review
-HierText & TextOCR,https://textvqa.org/textocr/download/,pending_review
-BLN600,https://huggingface.co/datasets/pykale/bln600-img-patch,pending_review
-ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/OS-Copilot/ScreenSpot-v2,pending_review
-ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/likaixin/ScreenSpot-Pro,pending_review
-TAT-DQA,https://huggingface.co/datasets/next-tat/TAT-DQA,pending_review
-MMDocBench,https://huggingface.co/datasets/next-tat/MMDocBench,pending_review
-MMLongBench-Doc,https://github.com/edinburghnlp/mmlongbench,pending_review
-XL-DocBench (2026),https://github.com/turbobeest/modelspec/blob/main/benchmarks/xl_docbench.md,pending_review
-SlideVQA,https://github.com/nttmdlab-nlp/SlideVQA,pending_review
-ChartQAPro (2025),https://huggingface.co/datasets/ahmed-masry/ChartQAPro,pending_review
-OCRBench v2 (NeurIPS 2025),https://huggingface.co/datasets/lmms-lab/OCRBench-v2,pending_review
-HallusionBench (CVPR 2024),https://openaccess.thecvf.com/content/CVPR2024/papers/Guan_HallusionBench_An_Advanced_Diagnostic_Suite_for_Entangled_Language_Hallucination_and_CVPR_2024_paper.pdf,pending_review
-ScreenQA,https://github.com/google-research-datasets/screen_qa,pending_review
-DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/lmms-lab-encoder/DocVQA/tree/main/InfographicVQA,pending_review
-DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/rubentito/mp-docvqa,pending_review
+id,candidate,reference,status,check,hf_revision,access_gate,license_metadata,note
+1,VietFinTab (2026),https://huggingface.co/datasets/VietFinTabGroup/VietFinTab,selected_for_review,hub_metadata,6e41a8941ef78fb53c750c622151ce1f2c24c688,False,cc-by-nc-4.0,100 nested image and OCR JSON pairs only. Flat paths duplicate IDs. No native SKU or QA.
+2,MC-OCR 2021,https://aihub.vn/competitions/1,deferred,http_200,,,,Competition portal. Verify current download terms and annotation provenance.
+3,MC-OCR 2021,https://github.com/ndcuong91/MC_OCR,deferred,page,,,,Competition solution. Not a release of corrected labels.
+4,VAIPE 2022,https://github.com/hungcao0402/UIT4meow_VAIPE,deferred,page,,,,Pill challenge solution. Medical review and source permissions required.
+5,ViInfographicVQA (2025/2026),https://github.com/duongtruongbinh/ViInfographicVQA,deferred,page,,,,Vietnamese infographic QA. Different domain and multi-image cases.
+6,VietHTR-Line (2026),https://huggingface.co/datasets/5CD-AI/VietHTR-Line,gated,hub_metadata,87689884235c5b1e6747362d26c7a48f96eaa214,manual,cc-by-nc-nd-4.0,Gated handwriting data. Requires manual access and ND review.
+7,ViOCRVQA,https://huggingface.co/datasets/huyhuy123/ViOCRVQA,deferred,hub_metadata,acd95548592e4f7460ad92e2642165405f4c2ec4,False,,Book covers archive. Separate templated OCR-VQA track.
+8,ViOCRVQA,https://github.com/qhnhynmm/ViOCRVQA,deferred,http_200,,,,Book cover research code. Same source family as 7.
+9,VinText (VinAI),https://github.com/VinAIResearch/dict-guided,deferred,page,,,,Scene text research code. Different task domain.
+10,VinText (VinAI),https://huggingface.co/datasets/SEACrowd/vintext,deferred,hub_metadata,f2bcac110497a3ad1ecbd93333be410de19c4b28,False,agpl-3.0,Loader mirror. No remote dataset code executed.
+11,ViTextVQA (UIT),https://huggingface.co/datasets/minhquan6203/ViTextVQA,gated,hub_metadata,02964f3489631f5754c0847e8167c0a1d5a3c2ec,auto,cc-by-nc-3.0,Gated scene QA. Access terms must be accepted by user.
+12,ViTextVQA (UIT),https://github.com/minhquan6203/ViTextVQA-Dataset,deferred,page,,,,Scene QA project. Same family as 11.
+13,OpenViVQA (VLSP),https://huggingface.co/datasets/uitnlp/OpenViVQA-dataset,deferred,hub_metadata,cc85c24c863afb05b5a52f68950f9ba6b69975cf,False,mit,General Vietnamese VQA. No matched financial labels.
+14,NomNaOCR & nom-ocr-data,https://github.com/ds4v/NomNaOCR,deferred,page,,,,Historical script project. Separate OCR track.
+15,NomNaOCR & nom-ocr-data,https://huggingface.co/datasets/Aerbote88/nom-ocr-data,deferred,hub_metadata,e1a8556de738a7d3262152429594b036fc854996,False,cc-by-4.0,Historical script corpus. Separate OCR track.
+16,HANDS-VNOnDB / UIT-HWDB,https://zenodo.org/records/23864366,access_error,http_403,,,,Access error. Verify record identity before use.
+17,HANDS-VNOnDB / UIT-HWDB,https://github.com/hieunghia-pat/UIT-HWDB-dataset,deferred,page,,,,Handwriting project. Assess rendered and original data separately.
+18,ReceiptBench (ACL 2026),https://github.com/wwwT0ri/ReceiptBench,deferred,page,,,,Receipt extraction project. Confirm image rights and row schema.
+19,CORD v2,https://huggingface.co/datasets/naver-clova-ix/cord-v2,deferred,hub_metadata,7f0115a4b758a71d6473b8d085751692da2fef98,False,cc-by-4.0,Indonesian receipts. Exclude from default English cohort.
+20,SROIE (bản sửa lỗi),https://huggingface.co/datasets/jsdnrs/ICDAR2019-SROIE,selected_for_review,hub_metadata,bffe40c26759f3376ec2b3ae9031dbba54cd587c,False,['cc-by-4.0'],Pinned test parquet. Check receipt language and personal data before use.
+21,DocILE (ICDAR 2023),https://github.com/rossumai/docile,deferred,page,,,,Document localization. Requires independent intake and box conventions.
+22,FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/FinTabNet.c,deferred,hub_metadata,e5673a90b98d02c4832f9e836d72762f0e8933a0,False,cdla-permissive-2.0,Structure archives. Resolve PDF acquisition and text coverage.
+23,FinTabNet.c & PubTables-1M,https://huggingface.co/datasets/bsmock/pubtables-1m/blob/main/README.md,deferred,hub_metadata,35b1c097807e0b07ec5313879b85956b7b3890db,False,cdla-permissive-2.0,Scientific tables. Large archives and separate task profile.
+24,FATURA & Kleister-Charity,https://zenodo.org/records/8261508,access_error,http_403,,,,Access error. Verify record identity and terms.
+25,FATURA & Kleister-Charity,https://github.com/ianozsvald/playgroup_202602_docextract,deferred,page,,,,Third-party examples. Find canonical release.
+26,FUNSD & MIDV-2020,https://github.com/guillaumejaume/FUNSD,deferred,page,,,,Forms project. Verify canonical assets and linking labels.
+27,FUNSD & MIDV-2020,https://arxiv.org/pdf/2107.00396,deferred,page,,,,Identity document paper. Not a dataset download.
+28,Kleister-NDA,https://github.com/applicaai/kleister-nda,deferred,page,,,,Contract extraction. Different schema and labels.
+29,Medical Prescription (Synth),https://huggingface.co/datasets/chinmays18/medical-prescription-dataset/blob/main/medical_prescription_dataset.py,deferred,hub_metadata,6fb167218fe45498eb316545da1898bb0b12256b,False,,Prescription dataset script. No remote code execution.
+30,CubiCasa5k & FloorPlanCAD,https://github.com/cubicasa/cubicasa5k,deferred,page,,,,Floor plans. Out of scope for financial pilot.
+31,CubiCasa5k & FloorPlanCAD,https://floorplancad.github.io/,deferred,page,,,,CAD website. Out of scope for financial pilot.
+32,OmniDocBench (CVPR 2025/2026),https://huggingface.co/datasets/opendatalab/OmniDocBench,deferred,hub_metadata,aa1ee96d106dbe53d0ae59474d75c6e6d9b53fec,False,,Document parsing. Separate official evaluator.
+33,DocLayNet,https://huggingface.co/datasets/docling-project/DocLayNet,deferred,hub_metadata,5656dbae459cf15b3a112d46bb6b5484cabcd2d2,False,other,Layout dataset script. No remote code execution.
+34,UniMER-1M/Test & HME100K,https://huggingface.co/datasets/wanderkid/UniMER_Dataset,deferred,hub_metadata,2343ddd963290469da36ca83e3a56c66e068add9,False,apache-2.0,Formula archives. Separate math track.
+35,UniMER-1M/Test & HME100K,https://github.com/Phymond/HME100K,deferred,page,,,,Handwritten math project. Separate math track.
+36,IAM v3.0 & CVL v1.1,https://fki.tic.heia-fr.ch/databases/download-the-iam-handwriting-database,access_error,http_503,,,,Access error. Verify handwriting portal.
+37,IAM v3.0 & CVL v1.1,https://zenodo.org/records/1492267,deferred,page,,,,Writer retrieval and handwriting. Different target.
+38,HierText & TextOCR,https://github.com/google-research-datasets/hiertext,deferred,page,,,,Scene text corpus. Separate track.
+39,HierText & TextOCR,https://textvqa.org/textocr/download/,deferred,http_200,,,,Download page only. Verify underlying assets.
+40,BLN600,https://huggingface.co/datasets/pykale/bln600-img-patch,deferred,hub_metadata,72944d6472bd37f5b87d0e131761c0cb6c774d31,False,cc-by-nc-nd-4.0,Historical newspaper images. Review ND conditions.
+41,ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/OS-Copilot/ScreenSpot-v2,deferred,hub_metadata,5efbb1f1b5463a575f2eb7bc30fe29e49c15f93c,False,apache-2.0,GUI targeting. Not document extraction.
+42,ScreenSpot-v2 & ScreenSpot-Pro,https://huggingface.co/datasets/likaixin/ScreenSpot-Pro,deferred,hub_metadata,210e78d3844251110bff86c95835ebd37a6930fa,False,mit,GUI targeting. Not document extraction.
+43,TAT-DQA,https://huggingface.co/datasets/next-tat/TAT-DQA,deferred,hub_metadata,bc46208b22f0bfe47152c98fd0938d238ce868c2,False,cc-by-4.0,Financial QA candidate. PDF mapping and answer programs need validation.
+44,MMDocBench,https://huggingface.co/datasets/next-tat/MMDocBench,selected_for_review,hub_metadata,07a46c30261543695a23d062be4d99a08e4179f8,False,cc-by-sa-4.0,Document QA subset only. Review evidence coordinate convention.
+45,MMLongBench-Doc,https://github.com/edinburghnlp/mmlongbench,deferred,page,,,,Long-document evaluation. Requires multi-page runner.
+46,XL-DocBench (2026),https://github.com/turbobeest/modelspec/blob/main/benchmarks/xl_docbench.md,deferred,page,,,,Third-party benchmark description. Locate primary source.
+47,SlideVQA,https://github.com/nttmdlab-nlp/SlideVQA,deferred,page,,,,Slides. Requires multi-page evaluation and license review.
+48,ChartQAPro (2025),https://huggingface.co/datasets/ahmed-masry/ChartQAPro,deferred,hub_metadata,e27c2874825874d6767d2bbc538ed4f0dc2c64c2,False,mit,Chart QA. Separate numeric scoring.
+49,OCRBench v2 (NeurIPS 2025),https://huggingface.co/datasets/lmms-lab/OCRBench-v2,deferred,hub_metadata,cc08f91cc96041147b8d9012c2035c6c235e0c5c,False,,Multi-task benchmark. Requires task-specific official scoring.
+50,HallusionBench (CVPR 2024),https://openaccess.thecvf.com/content/CVPR2024/papers/Guan_HallusionBench_An_Advanced_Diagnostic_Suite_for_Entangled_Language_Hallucination_and_CVPR_2024_paper.pdf,access_error,http_403,,,,PDF access error. Paper link is not a dataset release.
+51,ScreenQA,https://github.com/google-research-datasets/screen_qa,deferred,page,,,,Screen QA. Different domain.
+52,DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/lmms-lab-encoder/DocVQA/tree/main/InfographicVQA,deferred,hub_metadata,539088ef8a8ada01ac8e2e6d4e372586748a265e,False,apache-2.0,Infographic QA mirror. Check canonical splits.
+53,DocVQA / MP-DocVQA / InfoVQA,https://huggingface.co/datasets/rubentito/mp-docvqa,deferred,hub_metadata,71b580bef5684dc1669270f64e37e8f9ea826df2,False,mit,Card only at inspected revision. Resolve underlying files.
