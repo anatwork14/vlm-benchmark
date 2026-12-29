@@ -78,6 +78,7 @@ def main(argv=None):
     p = sp.add_parser("population")
     p.add_argument("build", type=Path)
     p.add_argument("--limit", type=int)
+    p.add_argument("--eligible", action="store_true", help="only records with task annotations (run these first)")
     o = sp.add_parser("owner")
     o.add_argument("--project", required=True)
     o.add_argument("--candidates", type=Path, required=True)
@@ -105,6 +106,10 @@ def main(argv=None):
     from .pilot import reference_images
     overlay = read_json(sub("isolation") / a.build.name / "lineage_overlay.json")
     ids = {c for c, x in overlay.items() if x["role"] == "evaluation_candidate"}
+    if a.eligible:
+        from .pilot import eligibility, load
+        docs, _, ann = load(a.build, sub("isolation") / a.build.name)
+        ids = {d["canonical_document_id"] for d in docs if eligibility(d, overlay[d["canonical_document_id"]], ann)}
     jobs = _candidates(a.build, ids)[:a.limit]
     refs, labels = reference_images()
     out = sub("isolation") / a.build.name / f"{overlap.VERSION}.jsonl"

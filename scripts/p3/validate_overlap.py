@@ -25,7 +25,7 @@ from .common import canonical_json, read_json, read_jsonl, sha256_bytes, sub, wr
 from .pilot import reference_images
 
 SEED = 33
-WORKERS = 6
+WORKERS = 4
 DISTRACTORS = {"VietFinTab": 500, "ChartQA": 400, "SROIE": 300, "CORD": 300, "MMDocBench": 200,
                "TAT-DQA": 200, "VietnameseTableVQA": 100, "VnPDFFinancial": 100}
 N_POS = {"calibration": 60, "heldout": 120}
