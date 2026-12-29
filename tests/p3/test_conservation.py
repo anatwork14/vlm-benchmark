@@ -74,7 +74,8 @@ class Identities(unittest.TestCase):
 
     def test_broken_identity_is_detected(self):
         out = {"original_rows": 5, "parsed_rows": 4, "parse_failed": 0, "invalid_rows": 0,
-               "valid_rows": 4, "retained_rows": 4, "explicit_exclusions": 0}
+               "labelled_rows": 4, "unlabelled_rows": 0, "valid_rows": 4, "retained_rows": 4,
+               "explicit_exclusions": 0}
         self.assertFalse(C.identities(out)["original = parsed + parse_failed"])
 
 
@@ -105,12 +106,15 @@ class EndToEnd(unittest.TestCase):
             # TAT-DQA: one labelled file (2 questions, one identical repeat) and one unlabelled file.
             tat = raw / "next-tat__TAT-DQA" / "rev"
             tat.mkdir(parents=True)
+            # q1 appears twice with the same answer (identical repeat). q2 has the same wording
+            # but its own uid, so it is a different question, not a repeat or a conflict.
             labelled = [{"doc": {"uid": "d1"}, "questions": [
-                {"question": "How much?", "answer": 0},
-                {"question": "How much?", "answer": 0},
+                {"uid": "q1", "question": "How much?", "answer": 0},
+                {"uid": "q1", "question": "How much?", "answer": 0},
+                {"uid": "q2", "question": "How much?", "answer": 0},
             ]}]
             (tat / "tatdqa_dataset_train.json").write_text(json.dumps(labelled), encoding="utf8")
-            unlabelled = [{"doc": {"uid": "d1"}, "questions": [{"question": "How much?"}]}]
+            unlabelled = [{"doc": {"uid": "d1"}, "questions": [{"uid": "q3", "question": "How much?"}]}]
             (tat / "tatdqa_dataset_test.json").write_text(json.dumps(unlabelled), encoding="utf8")
 
             report = C.run(raw)
@@ -123,10 +127,12 @@ class EndToEnd(unittest.TestCase):
             self.assertEqual(mm["files"][0]["distinct_image_bytes"], 2)
 
             tat_out = report["sources"]["TAT-DQA"]
-            self.assertEqual(tat_out["original_rows"], 3)
-            self.assertEqual(tat_out["invalid_reasons"], {"missing_field": 1})
-            self.assertEqual(tat_out["valid_rows"], 2)
+            self.assertEqual(tat_out["original_rows"], 4)
+            self.assertEqual(tat_out["unlabelled_rows"], 1)  # unlabelled is not an invalid annotation
+            self.assertEqual(tat_out["invalid_rows"], 0)
+            self.assertEqual(tat_out["valid_rows"], 3)
             self.assertEqual(tat_out["qa"]["identical_repeat_rows"], 1)
+            self.assertEqual(tat_out["qa"]["conflict_question_groups"], 0)
             self.assertTrue(report["all_identities_passed"])
 
 

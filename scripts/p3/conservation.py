@@ -31,7 +31,10 @@ SCHEMA = "p3-conservation-1"
 NORMALIZATION = (
     "question and answer text: Unicode NFC, outer whitespace stripped, internal whitespace "
     "runs collapsed to one space, no case folding; list-valued answers: sorted unique "
-    "normalized strings; non-string scalars: str(value) before normalization"
+    "normalized strings; non-string scalars: str(value) before normalization. "
+    "Question identity: ChartQA = (split, imgname, query, type), mirroring the build's question_id; "
+    "TAT-DQA = native per-question uid within a document; MMDocBench and VietnameseTableVQA = "
+    "question text within a page image (SHA-256 of image bytes)."
 )
 MAX_SAMPLES = 20
 CSV_FIELD_LIMIT = 1 << 30
@@ -74,6 +77,14 @@ class Source:
         self.samples: dict[str, list] = defaultdict(list)
         self.records: list[tuple[str, str, str, str]] = []  # (file, doc, question, answer)
         self.image_hashes: list[str] | None = None  # set only for image-count sources
+        # Rows that parse but carry no labels at all (e.g. a published unlabelled test split).
+        # They are reported separately from invalid annotations and are not counted as errors.
+        self.unlabelled = Counter()
+
+    def unlabelled_row(self, reason: str, locator: str) -> None:
+        self.unlabelled[reason] += 1
+        if len(self.samples["unlabelled:" + reason]) < MAX_SAMPLES:
+            self.samples["unlabelled:" + reason].append(locator)
 
     def fail_parse(self, reason: str, locator: str) -> None:
         self.parse_failures[reason] += 1
@@ -138,14 +149,19 @@ def summarize_qa(src: Source) -> dict:
 def finalize(src: Source) -> dict:
     parse_failed = sum(src.parse_failures.values())
     parsed = src.original_rows - parse_failed
+    unlabelled = sum(src.unlabelled.values())
+    labelled = parsed - unlabelled
     invalid = sum(src.invalid.values())
-    valid = parsed - invalid
+    valid = labelled - invalid
     out = {
         "source": src.name,
         "files": src.files,
         "original_rows": src.original_rows,
         "parse_failed": parse_failed,
         "parsed_rows": parsed,
+        "unlabelled_rows": unlabelled,
+        "unlabelled_reasons": dict(sorted(src.unlabelled.items())),
+        "labelled_rows": labelled,
         "invalid_rows": invalid,
         "valid_rows": valid,
         "parse_failure_reasons": dict(sorted(src.parse_failures.items())),
@@ -168,7 +184,8 @@ def finalize(src: Source) -> dict:
 def identities(out: dict) -> dict:
     checks = {
         "original = parsed + parse_failed": out["original_rows"] == out["parsed_rows"] + out["parse_failed"],
-        "parsed = valid + invalid": out["parsed_rows"] == out["valid_rows"] + out["invalid_rows"],
+        "parsed = labelled + unlabelled": out["parsed_rows"] == out["labelled_rows"] + out["unlabelled_rows"],
+        "labelled = valid + invalid": out["labelled_rows"] == out["valid_rows"] + out["invalid_rows"],
         "valid = retained + explicit_exclusions": out["valid_rows"] == out["retained_rows"] + out["explicit_exclusions"],
     }
     qa = out.get("qa")
@@ -277,8 +294,25 @@ def parquet_qa(raw: Path, pattern: str, name: str, doc_col, q_col, a_col, id_col
 
 
 def chartqa(raw: Path) -> dict:
-    # Document key: source image file name (no image bytes are read for QA counts).
-    return parquet_qa(raw, "ahmed-masry__ChartQA/*/data/*.parquet", "ChartQA", "imgname", "query", "label")
+    # Question identity mirrors the build's documented key split|imgname|query|type, so
+    # conflicts and repeats can be compared ID-for-ID with the canonical build.
+    import pyarrow.parquet as pq
+
+    src = Source("ChartQA")
+    for p in find(raw, "ahmed-masry__ChartQA/*/data/*.parquet"):
+        split = p.name.split("-")[0]
+        rows = pq.read_table(p, columns=["imgname", "query", "label", "type"]).to_pylist()
+        rel_p = rel(raw, p)
+        src.add_file(rel_p, len(rows))
+        for i, r in enumerate(rows):
+            loc = f"{rel_p}[{i}]"
+            if not r.get("imgname"):
+                src.fail_invalid("empty_document_key", loc)
+                continue
+            doc = f"{split}|{r['imgname']}"
+            q = f"{r.get('query') or ''}\u241f{r.get('type') or ''}"  # SYMBOL FOR UNIT SEPARATOR (not whitespace)
+            src.qa(rel_p, doc, q, r.get("label"), loc)
+    return finalize(src)
 
 
 def vntqa(raw: Path) -> dict:
@@ -303,7 +337,9 @@ def vntqa(raw: Path) -> dict:
 
 
 def tatdqa(raw: Path) -> dict:
-    # Document key: TAT-DQA doc uid. Question = question text. Each file is a separate split.
+    # Document key: doc uid (nested under "doc"). Question identity: the native per-question uid,
+    # because the same wording can legitimately ask different questions about one document.
+    # Files without an "answer" field (the unlabelled test split) are reported as unlabelled.
     src = Source("TAT-DQA")
     for p in find(raw, "next-tat__TAT-DQA/*/tatdqa_dataset_*.json"):
         data = json.loads(p.read_text(encoding="utf8"))
@@ -313,15 +349,22 @@ def tatdqa(raw: Path) -> dict:
             for qi, q in enumerate(doc.get("questions", [])):
                 n += 1
                 loc = f"{rel_p}[{di}].questions[{qi}]"
-                meta = doc.get("doc") or {}  # TAT-DQA nests the document uid under "doc"
+                meta = doc.get("doc") or {}
                 doc_key = str(meta.get("uid", "")) if isinstance(meta, dict) else ""
                 if not doc_key:
                     src.fail_invalid("empty_document_key", loc)
                     continue
-                if "question" not in q or "answer" not in q:
-                    src.fail_invalid("missing_field", loc)
+                if "answer" not in q:
+                    src.unlabelled_row("no_answer_field", loc)
                     continue
-                src.qa(rel_p, doc_key, q["question"], q["answer"], loc)
+                qid = q.get("uid")
+                if not qid:
+                    src.fail_invalid("missing_question_uid", loc)
+                    continue
+                if "question" not in q:
+                    src.fail_invalid("missing_question_text", loc)
+                    continue
+                src.qa(rel_p, doc_key, str(qid), q["answer"], loc)
         src.add_file(rel_p, n)
     return finalize(src)
 
