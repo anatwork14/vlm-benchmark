@@ -1,0 +1,170 @@
+{
+  "campaign": "P2.8_CONTINUATION_1",
+  "timing_benchmark": {
+    "qwen3.5-0.8b": {
+      "revision": "2fc06364",
+      "visual_tokens": 220,
+      "warmup_runs": 5,
+      "measured_runs": 25,
+      "mean_ms": 77.2,
+      "median_ms": 77.22,
+      "p95_ms": 78.29,
+      "vis_tok_per_s": 2849.9,
+      "peak_alloc_mib": 2000.3,
+      "peak_reserved_mib": 2064.0
+    },
+    "qwen3.5-2b": {
+      "revision": "15852e8c",
+      "visual_tokens": 220,
+      "warmup_runs": 5,
+      "measured_runs": 25,
+      "mean_ms": 92.66,
+      "median_ms": 92.45,
+      "p95_ms": 94.65,
+      "vis_tok_per_s": 2374.2,
+      "peak_alloc_mib": 4595.3,
+      "peak_reserved_mib": 4652.0
+    },
+    "qwen3.5-4b": {
+      "revision": "851bf6e8",
+      "visual_tokens": 220,
+      "warmup_runs": 5,
+      "measured_runs": 25,
+      "mean_ms": 114.14,
+      "median_ms": 113.99,
+      "p95_ms": 116.32,
+      "vis_tok_per_s": 1927.5,
+      "peak_alloc_mib": 9031.4,
+      "peak_reserved_mib": 9096.0
+    },
+    "qwen3.5-9b": {
+      "revision": "c2022362",
+      "visual_tokens": 220,
+      "warmup_runs": 5,
+      "measured_runs": 25,
+      "mean_ms": 166.26,
+      "median_ms": 165.21,
+      "p95_ms": 173.47,
+      "vis_tok_per_s": 1323.2,
+      "peak_alloc_mib": 18323.2,
+      "peak_reserved_mib": 18390.0
+    }
+  },
+  "counterfactuals": {
+    "qwen3.5-0.8b": {
+      "n": 40,
+      "orig_ok": 40,
+      "target_changed_match_new": 40,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 40,
+      "mask_target_changes": 23,
+      "mask_nontarget_preserves": 40
+    },
+    "qwen3.5-2b": {
+      "n": 40,
+      "orig_ok": 40,
+      "target_changed_match_new": 38,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 40,
+      "mask_target_changes": 26,
+      "mask_nontarget_preserves": 40
+    },
+    "qwen3.5-4b": {
+      "n": 40,
+      "orig_ok": 0,
+      "target_changed_match_new": 0,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 35,
+      "mask_target_changes": 28,
+      "mask_nontarget_preserves": 35
+    },
+    "qwen3.5-9b": {
+      "n": 40,
+      "orig_ok": 0,
+      "target_changed_match_new": 0,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 34,
+      "mask_target_changes": 31,
+      "mask_nontarget_preserves": 38
+    }
+  },
+  "resolution_sweep": {
+    "qwen3.5-0.8b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 271.46
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 273.31
+      },
+      "high_800k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 270.12
+      }
+    },
+    "qwen3.5-2b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 293.02
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 296.62
+      },
+      "high_800k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 296.94
+      }
+    },
+    "qwen3.5-4b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 0.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 998.81
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 0.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 1001.18
+      },
+      "high_800k": {
+        "n": 16,
+        "acc": 0.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 1002.73
+      }
+    },
+    "qwen3.5-9b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 0.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 1195.82
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 0.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 1229.88
+      },
+      "high_800k": {
+        "status": "SKIPPED_VRAM_CONSERVATIVE"
+      }
+    }
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "campaign": "P2.8_CONTINUATION_2_NO_THINKING",
+  "counterfactuals": {
+    "qwen3.5-4b": {
+      "n": 40,
+      "orig_ok": 40,
+      "target_changed_match_new": 40,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 40,
+      "mask_target_changes": 17,
+      "mask_nontarget_preserves": 40
+    },
+    "qwen3.5-9b": {
+      "n": 40,
+      "orig_ok": 40,
+      "target_changed_match_new": 40,
+      "target_changed_stays_old": 0,
+      "rival_changed_preserves_orig": 40,
+      "mask_target_changes": 36,
+      "mask_nontarget_preserves": 40
+    }
+  },
+  "resolution_sweep": {
+    "qwen3.5-4b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 373.65
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 380.2
+      },
+      "high_800k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 378.98
+      }
+    },
+    "qwen3.5-9b": {
+      "low_200k": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 180,
+        "mean_gen_ms": 443.62
+      },
+      "baseline_default": {
+        "n": 16,
+        "acc": 1.0,
+        "mean_vis_tokens": 254.5,
+        "mean_gen_ms": 472.3
+      },
+      "high_800k": {
+        "status": "SKIPPED_VRAM_CONSERVATIVE"
+      }
+    }
+  }
+}

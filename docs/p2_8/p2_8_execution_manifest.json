@@ -1,0 +1,148 @@
+{
+  "campaign": "P2.8",
+  "commit_sha": "296cd6507ff4e6ec6211dabb1a94d90331b4b717",
+  "fla_version": "0.6.2",
+  "torch": "2.14.1+cu130",
+  "transformers": "5.24.1",
+  "cuda": "13.0",
+  "gpu": "NVIDIA L4",
+  "manifest_sha256": "5f75bf7d127b1499ac93d96c749c1b35b6b7c1f6287d5b5deac8da2a760cfd06",
+  "models": {
+    "qwen3.5-0.8b": {
+      "status": "COMPLETE",
+      "arch": {
+        "hf_id": "Qwen/Qwen3.5-0.8B",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "model_type": "qwen3_5",
+        "hidden_size": 1024,
+        "num_hidden_layers": 24,
+        "num_attention_heads": 8,
+        "vision_config": {
+          "deepstack_visual_indexes": [],
+          "depth": 12,
+          "hidden_act": "gelu_pytorch_tanh",
+          "hidden_size": 768,
+          "in_channels": 3,
+          "initializer_range": 0.02,
+          "intermediate_size": 3072,
+          "model_type": "qwen3_5",
+          "num_heads": 12,
+          "num_position_embeddings": 2304,
+          "out_hidden_size": 1024,
+          "patch_size": 16,
+          "spatial_merge_size": 2,
+          "temporal_patch_size": 2
+        },
+        "load_s": 20.52
+      },
+      "n_images_profiled": 100,
+      "mean_prefill_ms": 679.54,
+      "mean_approx_visual_tokens": 314.9,
+      "peak_alloc_mib": 2092.6,
+      "peak_reserved_mib": 2720.0,
+      "diag_elapsed_s": 69.45
+    },
+    "qwen3.5-2b": {
+      "status": "COMPLETE",
+      "arch": {
+        "hf_id": "Qwen/Qwen3.5-2B",
+        "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+        "model_type": "qwen3_5",
+        "hidden_size": 2048,
+        "num_hidden_layers": 24,
+        "num_attention_heads": 8,
+        "vision_config": {
+          "deepstack_visual_indexes": [],
+          "depth": 24,
+          "hidden_act": "gelu_pytorch_tanh",
+          "hidden_size": 1024,
+          "in_channels": 3,
+          "initializer_range": 0.02,
+          "intermediate_size": 4096,
+          "model_type": "qwen3_5",
+          "num_heads": 16,
+          "num_position_embeddings": 2304,
+          "out_hidden_size": 2048,
+          "patch_size": 16,
+          "spatial_merge_size": 2,
+          "temporal_patch_size": 2
+        },
+        "load_s": 17.13
+      },
+      "n_images_profiled": 100,
+      "mean_prefill_ms": 97.03,
+      "mean_approx_visual_tokens": 314.9,
+      "peak_alloc_mib": 4693.3,
+      "peak_reserved_mib": 5426.0,
+      "diag_elapsed_s": 11.05
+    },
+    "qwen3.5-4b": {
+      "status": "COMPLETE",
+      "arch": {
+        "hf_id": "Qwen/Qwen3.5-4B",
+        "revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+        "model_type": "qwen3_5",
+        "hidden_size": 2560,
+        "num_hidden_layers": 32,
+        "num_attention_heads": 16,
+        "vision_config": {
+          "deepstack_visual_indexes": [],
+          "depth": 24,
+          "hidden_act": "gelu_pytorch_tanh",
+          "hidden_size": 1024,
+          "in_channels": 3,
+          "initializer_range": 0.02,
+          "intermediate_size": 4096,
+          "model_type": "qwen3_5",
+          "num_heads": 16,
+          "num_position_embeddings": 2304,
+          "out_hidden_size": 2560,
+          "patch_size": 16,
+          "spatial_merge_size": 2,
+          "temporal_patch_size": 2
+        },
+        "load_s": 31.08
+      },
+      "n_images_profiled": 100,
+      "mean_prefill_ms": 575.84,
+      "mean_approx_visual_tokens": 314.9,
+      "peak_alloc_mib": 9187.4,
+      "peak_reserved_mib": 9208.0,
+      "diag_elapsed_s": 59.18
+    },
+    "qwen3.5-9b": {
+      "status": "COMPLETE",
+      "arch": {
+        "hf_id": "Qwen/Qwen3.5-9B",
+        "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+        "model_type": "qwen3_5",
+        "hidden_size": 4096,
+        "num_hidden_layers": 32,
+        "num_attention_heads": 16,
+        "vision_config": {
+          "deepstack_visual_indexes": [],
+          "depth": 27,
+          "hidden_act": "gelu_pytorch_tanh",
+          "hidden_size": 1152,
+          "in_channels": 3,
+          "initializer_range": 0.02,
+          "intermediate_size": 4304,
+          "model_type": "qwen3_5",
+          "num_heads": 16,
+          "num_position_embeddings": 2304,
+          "out_hidden_size": 4096,
+          "patch_size": 16,
+          "spatial_merge_size": 2,
+          "temporal_patch_size": 2
+        },
+        "load_s": 65.75
+      },
+      "n_images_profiled": 100,
+      "mean_prefill_ms": 211.73,
+      "mean_approx_visual_tokens": 314.9,
+      "peak_alloc_mib": 18424.6,
+      "peak_reserved_mib": 19148.0,
+      "diag_elapsed_s": 22.57
+    }
+  }
+}
