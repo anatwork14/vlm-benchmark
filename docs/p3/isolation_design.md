@@ -22,14 +22,22 @@ Calibration: 2,000 sampled images, each against a half-size, a JPEG-quality-50 a
 | L3 | shared source identifier, or derived/same-source established by a human | quarantine |
 | L4 | exact file or pixel copy | quarantine |
 
-Image similarity alone never produces L3. The internal P1 pool (`"internal": true` in the reference config) is recorded as provenance and holds nothing by itself. P1's earlier rule (dHash <= 6 against STARLIGHT or BIND) is still applied, as L2, to images identical to a P1 image. DocVQA-family reservation is unchanged.
+Image similarity alone never produces L3. The internal P1 pool (`"internal": true` in the reference config) is recorded as provenance and holds nothing by itself. P1's earlier rule (dHash <= 6 against STARLIGHT or BIND) is still applied, as L2, to images identical to a P1 image. The geometric matcher (`geomatch.py`) screens the pilot only and is not an input to these levels. DocVQA-family reservation is unchanged.
 
 Adjudication: export decisions from the review console, convert them with `review_ui.import_decisions` into `private/p3/review/decisions/external_adjudications.jsonl`, and rerun isolation. `distinct` lowers an L2 to L1; `derived` or `same_source` raises it to L3. Exact matches cannot be overridden.
 
 Owner exports for sealed or missing sets: [exclusion export](exclusion_export.md).
 
-## Propagation
-Two union-find groupings: *confirmed* (family plus exact/derived/same-source edges) and *conservative* (also unresolved edges). Splits use the conservative groups; a group takes the most restrictive role of any member, so a hold on one member holds the group.
+## Propagation (P3.2, PI decision)
+| Grouping | Members joined by | Used for |
+|---|---|---|
+| content identity | identical pixels or bytes, confirmed derivation | unconfirmed (L2) holds |
+| original document lineage | content identity plus document family or upstream source id | confirmed (L3/L4) quarantine |
+| statistical dependency (`conservative`) | lineage plus unresolved similarity edges, including templates | split assignment, uncertainty, pilot caps |
+
+External quarantine follows the first two only. Issuer, template and weak perceptual similarity never propagate it. Split assignment still keeps a dependency group together: an official training member makes the whole group `development`. A dependency group can therefore hold both quarantined and candidate images; `validate.py` ignores the quarantine role when checking that split groups do not straddle roles.
+
+Automatic adjudication of suspects uses source identifiers (`scripts/p3/lineage.py`): an identifier listed in a reference manifest gives L3; suspects tied only to other identified documents give `distinct`; everything else is `unresolved` and queued for a person. Every verdict is written to `adjudication_ledger.jsonl`. Counts and before/after matrices: [quarantine report](quarantine_p32.md).
 
 ## References
 `data/p3/reference_inventories.json` lists the only directories fingerprinted (STARLIGHT 8 dirs, BIND/SCOPE data dirs, P1 pool). Sealed sets (`starlight-tritask-confirm`, `bind_v14_pilot_eval_sealed`, `BIND-Natural-v1/raw_private`) are never opened: paths containing `sealed|raw_private|confirm|holdout` are skipped by the walker. STARLIGHT-TEMPO and STARLIGHT-Bench have no authorized local inventory and stay `MISSING`. Owner-provided opaque IDs (`file_sha256, pixel_sha256, source_id, upstream_id, question_hash, text_minhash`) can be supplied per project to cover sealed sets without opening them.

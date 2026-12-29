@@ -9,12 +9,12 @@ Image records 38318; unique images 37710.
 | Stage | Images | VI | EN | Other | Families | Split groups | Native QA | Machine QA | VI+EN deficit | VI deficit | EN deficit | Native QA deficit |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | decoded | 38318 | 12093 | 25225 | 1000 | 24520 | 23202 | 27513 | 29326 | 0 | 0 | 0 | 2487 |
-| eligible_publisher_split | 14000 | 10787 | 3029 | 184 | 3385 | 3159 | 2599 | 2111 | 0 | 0 | 0 | 27401 |
-| annotation_ready | 2818 | 1003 | 1631 | 184 | 1974 | 1796 | 2599 | 286 | 3366 | 1997 | 1369 | 27401 |
-| internal_dedup | 2800 | 990 | 1626 | 184 | 1969 | 1796 | 2595 | 286 | 3384 | 2010 | 1374 | 27405 |
-| external_isolation | 2473 | 777 | 1588 | 108 | 1818 | 1688 | 2537 | 286 | 3635 | 2223 | 1412 | 27463 |
-| language_in_scope | 2365 | 777 | 1588 | 0 | 1710 | 1582 | 2537 | 286 | 3635 | 2223 | 1412 | 27463 |
-| candidate | 2365 | 777 | 1588 | 0 | 1710 | 1582 | 2537 | 286 | 3635 | 2223 | 1412 | 27463 |
+| eligible_publisher_split | 14008 | 10787 | 3032 | 189 | 3393 | 3170 | 2596 | 2111 | 0 | 0 | 0 | 27404 |
+| annotation_ready | 2826 | 1003 | 1634 | 189 | 1982 | 1807 | 2596 | 286 | 3363 | 1997 | 1366 | 27404 |
+| internal_dedup | 2808 | 990 | 1629 | 189 | 1977 | 1807 | 2592 | 286 | 3381 | 2010 | 1371 | 27408 |
+| external_isolation | 2520 | 983 | 1451 | 86 | 1695 | 1535 | 2531 | 285 | 3566 | 2017 | 1549 | 27469 |
+| language_in_scope | 2434 | 983 | 1451 | 0 | 1609 | 1451 | 2531 | 285 | 3566 | 2017 | 1549 | 27469 |
+| candidate | 2434 | 983 | 1451 | 0 | 1609 | 1451 | 2531 | 285 | 3566 | 2017 | 1549 | 27469 |
 | verified | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6000 | 3000 | 3000 | 30000 |
 | cleared | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6000 | 3000 | 3000 | 30000 |
 | frozen | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 6000 | 3000 | 3000 | 30000 |
@@ -27,13 +27,13 @@ The `candidate` stage needs source-native annotation. Images with the candidate 
 
 | Source / domain / language | Images |
 |---|---:|
-| CORD / receipts_invoices / other | 108 |
-| ChartQA / charts_infographics / en | 2385 |
+| CORD / receipts_invoices / other | 86 |
+| ChartQA / charts_infographics / en | 2382 |
 | MMDocBench / charts_infographics / en | 193 |
 | MMDocBench / tables / en | 86 |
-| SROIE / receipts_invoices / en | 320 |
+| SROIE / receipts_invoices / en | 186 |
 | TAT-DQA / financial_documents / en | 2 |
-| VietFinTab / tables / vi | 7950 |
+| VietFinTab / tables / vi | 10285 |
 | VietnameseTableVQA / tables / vi | 3 |
 | VnPDFFinancial / financial_documents / vi | 401 |
 
@@ -41,7 +41,7 @@ The `candidate` stage needs source-native annotation. Images with the candidate 
 
 | Source | decoded | eligible_publisher_split | annotation_ready | internal_dedup | external_isolation | language_in_scope | candidate | verified | cleared | frozen |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| VietFinTab | 10383 | 10383 | 1000 | 987 | 774 | 774 | 774 | 0 | 0 | 0 |
+| VietFinTab | 10383 | 10383 | 1000 | 987 | 980 | 980 | 980 | 0 | 0 | 0 |
 | VietnameseTableVQA | 1309 | 3 | 3 | 3 | 3 | 3 | 3 | 0 | 0 | 0 |
 | VnPDFFinancial | 401 | 401 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
@@ -49,8 +49,8 @@ The `candidate` stage needs source-native annotation. Images with the candidate 
 
 | Source | Reason | Images |
 |---|---|---:|
-| VietFinTab | external_pending_adjudication | 213 |
-| VietFinTab | language_or_lineage_not_verified | 774 |
+| VietFinTab | external_pending_adjudication | 7 |
+| VietFinTab | language_or_lineage_not_verified | 980 |
 | VietFinTab | no_source_native_annotation | 9383 |
 | VietFinTab | pixel_duplicate_of_another_record | 13 |
 | VietnameseTableVQA | language_or_lineage_not_verified | 3 |
@@ -61,10 +61,10 @@ The `candidate` stage needs source-native annotation. Images with the candidate 
 
 | Source | Reason | Images |
 |---|---|---:|
-| VietFinTab | external_pending_adjudication | 2348 |
+| VietFinTab | external_pending_adjudication | 13 |
 | VietFinTab | no_source_native_annotation | 9383 |
 | VietFinTab | pixel_duplicate_of_another_record | 85 |
-| VietnameseTableVQA | external_pending_adjudication | 28 |
+| VietnameseTableVQA | external_pending_adjudication | 8 |
 | VietnameseTableVQA | no_source_native_annotation | 1 |
 | VietnameseTableVQA | publisher_train_split_conflict_or_reserved | 1306 |
 | VnPDFFinancial | no_source_native_annotation | 401 |
@@ -91,47 +91,45 @@ Effect of hold granularity (information only; policy unchanged):
 
 ## P1 overlap
 
-11363 images show some signal against the P1 pool; only the L4 rows are identical copies (L1 and L2 are look-alikes). 670 of them sit in a group held by P1's prior rule.
+11363 images show some signal against the P1 pool; only the L4 rows are identical copies (L1 and L2 are look-alikes). 0 of them sit in a group held by P1's prior rule.
 
 | Level / role / source | Images |
 |---|---:|
-| L1 / development / CORD | 104 |
+| L1 / development / CORD | 107 |
 | L1 / development / ChartQA | 4658 |
 | L1 / development / MMDocBench | 8 |
-| L1 / development / SROIE | 66 |
-| L1 / development / TAT-DQA | 1100 |
-| L1 / development / VietnameseTableVQA | 284 |
-| L1 / evaluation_candidate / CORD | 23 |
-| L1 / evaluation_candidate / ChartQA | 608 |
+| L1 / development / SROIE | 63 |
+| L1 / development / TAT-DQA | 1165 |
+| L1 / development / VietnameseTableVQA | 290 |
+| L1 / evaluation_candidate / CORD | 18 |
+| L1 / evaluation_candidate / ChartQA | 607 |
 | L1 / evaluation_candidate / MMDocBench | 33 |
-| L1 / evaluation_candidate / SROIE | 36 |
+| L1 / evaluation_candidate / SROIE | 24 |
 | L1 / evaluation_candidate / TAT-DQA | 1 |
-| L1 / evaluation_candidate / VietFinTab | 2222 |
+| L1 / evaluation_candidate / VietFinTab | 2810 |
 | L1 / evaluation_candidate / VnPDFFinancial | 102 |
-| L1 / quarantine / CORD | 29 |
-| L1 / quarantine / ChartQA | 3 |
-| L1 / quarantine / SROIE | 1 |
-| L1 / quarantine / TAT-DQA | 67 |
-| L1 / quarantine / VietFinTab | 589 |
-| L1 / quarantine / VietnameseTableVQA | 12 |
+| L1 / quarantine / CORD | 31 |
+| L1 / quarantine / ChartQA | 4 |
+| L1 / quarantine / SROIE | 16 |
+| L1 / quarantine / TAT-DQA | 2 |
+| L1 / quarantine / VietFinTab | 1 |
+| L1 / quarantine / VietnameseTableVQA | 6 |
 | L2 / development / ChartQA | 15 |
-| L2 / development / SROIE | 129 |
-| L2 / development / TAT-DQA | 151 |
+| L2 / development / SROIE | 143 |
+| L2 / development / TAT-DQA | 160 |
 | L2 / development / VietnameseTableVQA | 7 |
 | L2 / evaluation_candidate / ChartQA | 5 |
-| L2 / evaluation_candidate / SROIE | 37 |
-| L2 / evaluation_candidate / VietFinTab | 427 |
-| L2 / quarantine / SROIE | 41 |
-| L2 / quarantine / TAT-DQA | 9 |
-| L2 / quarantine / VietFinTab | 95 |
-| L4 / development / MMDocBench | 190 |
-| L4 / development / SROIE | 6 |
+| L2 / evaluation_candidate / SROIE | 25 |
+| L2 / evaluation_candidate / VietFinTab | 522 |
+| L2 / quarantine / SROIE | 39 |
+| L4 / development / MMDocBench | 191 |
+| L4 / development / SROIE | 5 |
 | L4 / evaluation_candidate / MMDocBench | 86 |
-| L4 / evaluation_candidate / SROIE | 89 |
-| L4 / evaluation_candidate / VietFinTab | 81 |
-| L4 / quarantine / MMDocBench | 22 |
-| L4 / quarantine / SROIE | 6 |
-| L4 / quarantine / VietFinTab | 21 |
+| L4 / evaluation_candidate / SROIE | 51 |
+| L4 / evaluation_candidate / VietFinTab | 96 |
+| L4 / quarantine / MMDocBench | 21 |
+| L4 / quarantine / SROIE | 45 |
+| L4 / quarantine / VietFinTab | 6 |
 
 ## Weak-similarity-only records
 
@@ -139,36 +137,37 @@ Effect of hold granularity (information only; policy unchanged):
 
 | New level / disposition | Images |
 |---|---:|
-| L0 / group_member_evidence | 8 |
-| L0 / released_but_not_candidate_development | 4497 |
-| L0 / released_to_candidate | 745 |
-| L1 / group_member_evidence | 2 |
-| L1 / released_but_not_candidate_development | 5421 |
-| L1 / released_to_candidate | 821 |
+| L0 / group_member_evidence | 1 |
+| L0 / released_but_not_candidate_development | 4502 |
+| L0 / released_to_candidate | 735 |
+| L1 / released_but_not_candidate_development | 5420 |
+| L1 / released_to_candidate | 795 |
 | L2 / own_evidence_L2plus | 3 |
+| L3 / own_evidence_L2plus | 41 |
 
 ### All records, before to after
 
 | Transition | Images |
 |---|---:|
-| cross_project_hold/quarantine -> L0/cross_project_hold/quarantine | 17 |
-| cross_project_hold/quarantine -> L0/unresolved/development | 4584 |
-| cross_project_hold/quarantine -> L0/unresolved/evaluation_candidate | 1419 |
-| cross_project_hold/quarantine -> L1/cross_project_hold/quarantine | 30 |
-| cross_project_hold/quarantine -> L1/unresolved/development | 5512 |
-| cross_project_hold/quarantine -> L1/unresolved/evaluation_candidate | 914 |
-| cross_project_hold/quarantine -> L2/cross_project_hold/quarantine | 101 |
-| quarantined/quarantine -> L0/cross_project_hold/quarantine | 2033 |
-| quarantined/quarantine -> L0/unresolved/development | 1047 |
-| quarantined/quarantine -> L0/unresolved/evaluation_candidate | 6602 |
-| quarantined/quarantine -> L1/cross_project_hold/quarantine | 403 |
-| quarantined/quarantine -> L1/unresolved/development | 613 |
-| quarantined/quarantine -> L1/unresolved/evaluation_candidate | 883 |
-| quarantined/quarantine -> L2/cross_project_hold/quarantine | 41 |
-| quarantined/quarantine -> L2/quarantined/quarantine | 7 |
+| cross_project_hold/quarantine -> L0/quarantined/quarantine | 1 |
+| cross_project_hold/quarantine -> L0/unresolved/development | 4598 |
+| cross_project_hold/quarantine -> L0/unresolved/evaluation_candidate | 1402 |
+| cross_project_hold/quarantine -> L1/unresolved/development | 5551 |
+| cross_project_hold/quarantine -> L1/unresolved/evaluation_candidate | 884 |
+| cross_project_hold/quarantine -> L2/cross_project_hold/quarantine | 31 |
+| cross_project_hold/quarantine -> L3/quarantined/quarantine | 110 |
+| quarantined/quarantine -> L0/unresolved/development | 1074 |
+| quarantined/quarantine -> L0/unresolved/evaluation_candidate | 8568 |
+| quarantined/quarantine -> L1/unresolved/development | 685 |
+| quarantined/quarantine -> L1/unresolved/evaluation_candidate | 1214 |
+| quarantined/quarantine -> L2/cross_project_hold/quarantine | 40 |
+| quarantined/quarantine -> L3/quarantined/quarantine | 48 |
 | quarantined/quarantine -> L4/quarantined/quarantine | 133 |
-| unresolved/development -> L0/unresolved/development | 12259 |
-| unresolved/evaluation_candidate -> L0/unresolved/evaluation_candidate | 1720 |
+| unresolved/development -> L0/unresolved/development | 12257 |
+| unresolved/development -> L3/quarantined/quarantine | 2 |
+| unresolved/evaluation_candidate -> L0/quarantined/quarantine | 2 |
+| unresolved/evaluation_candidate -> L0/unresolved/evaluation_candidate | 1643 |
+| unresolved/evaluation_candidate -> L3/quarantined/quarantine | 75 |
 
 ## QA conservation
 

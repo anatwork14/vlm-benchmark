@@ -9,10 +9,10 @@ bash scripts/p3_prepare.sh     # pinned acquisition (resumable, checksum-verifie
 bash scripts/p3_validate.sh    # structural validation of the latest build + full unit test suite
 bash scripts/p3_isolation.sh   # multi-signal cross-project audit (exit 2 = HOLD, the expected state)
 bash scripts/p3_report.sh      # aggregate reports + private review console
-bash scripts/p3_all.sh         # all of the above; safe to rerun
+bash scripts/p3_all.sh         # all of the above plus pilot, duplicate validation, determinism; safe to rerun
 ```
 
-Requirements: Linux/WSL, Python 3.11+, network access to huggingface.co, about 25 GB free for raw plus canonical data. Everything private lives under `private/p3/` (git-ignored, mode 700). Nothing there is committed.
+Requirements: Linux/WSL, Python 3.11+, network access to huggingface.co, about 25 GB free for raw plus canonical data and at least 2 GB of free memory (pilot and determinism peak near 1.7 GB). Everything private lives under `private/p3/` (git-ignored, mode 700). Nothing there is committed.
 
 ```
 private/p3/{cache,raw,inventory,canonical,annotations,quarantine,isolation,review,manifests,reports}
@@ -28,6 +28,7 @@ private/p3/{cache,raw,inventory,canonical,annotations,quarantine,isolation,revie
 | Validation | `scripts/p3/validate.py` | coded errors (`E_*`) |
 | Isolation | `scripts/p3/isolation.py`, `run_isolation.py`, `data/p3/reference_inventories.json` | `isolation/<build-id>/` |
 | Reports / UI | `scripts/p3/report.py`, `review_ui.py` | `reports/`, `review/<build-id>/index.html` |
+| Pilot candidate | `scripts/p3/pilot.py`, `geomatch.py` | `pilot/v0.1-<build-id>/` (not frozen) |
 | Annotation | `scripts/p3/annotate.py` | task files, merged adjudicated QA |
 
 ## Principles
@@ -39,4 +40,4 @@ private/p3/{cache,raw,inventory,canonical,annotations,quarantine,isolation,revie
 5. **Selection never reads model outputs.** Pool selection uses metadata and SHA-256 order only.
 6. **Raw data stays private.** Public files here are code, synthetic tests and aggregate reports.
 
-Further reading: [source selection](source_selection_report.md), [schemas](schemas.md), [isolation design](isolation_design.md), [annotation protocol](annotation_protocol.md), [final readiness report](final_readiness_report.md), [dataset card draft](../../data/p3/DATASET_CARD.md), [aggregate report](aggregate_report.md), [P3.1 report](p3_1_report.md), [accounting](accounting.md), [duplicate validation](duplicate_validation.md), [exclusion export](exclusion_export.md).
+Further reading: [source selection](source_selection_report.md), [schemas](schemas.md), [isolation design](isolation_design.md), [annotation protocol](annotation_protocol.md), [final readiness report](final_readiness_report.md), [dataset card draft](../../data/p3/DATASET_CARD.md), [aggregate report](aggregate_report.md), [P3.1 report](p3_1_report.md), [accounting](accounting.md), [duplicate validation](duplicate_validation.md), [exclusion export](exclusion_export.md), [P3.2 report](p3_2_report.md), [quarantine report](quarantine_p32.md), [acquisition matrix](acquisition_matrix.md), [machine-QA study](machine_qa_study.md).
