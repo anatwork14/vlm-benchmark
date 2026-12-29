@@ -21,7 +21,7 @@ Diagnostic evaluation of existing vision-language models on Vietnamese and Engli
 These statuses are engineering screening labels, not legal advice. Raw data is not redistributed.
 
 ## Composition and limits
-38,318 images are standardized (37,710 unique). 13,711 have the candidate role; none is human-verified or cleared. A candidate pilot (not frozen) holds 482 images, 577 publisher-native QA pairs, 10,113 OCR regions and 400 KIE fields: 382 English, 100 Vietnamese, 46% charts and infographics. Vietnamese data supports OCR only: there is no Vietnamese native VQA or KIE, there are no form documents, and privacy has not been reviewed. See the [P3.2 report](../../docs/p3/p3_2_report.md).
+38,318 images are standardized (37,710 unique). 13,699 have the candidate role; none is human-verified or cleared. A candidate pilot (not frozen) holds 752 instances on 529 images, with 450 publisher-native QA pairs: 379 English and 150 Vietnamese images. Vietnamese data supports OCR only: there is no Vietnamese native VQA or KIE, there are no form documents, and privacy has not been reviewed. SROIE OCR is excluded because the mirror truncates it. See the [P3.3 report](../../docs/p3/p3_3_report.md).
 
 ## Annotation provenance
 Native, newly authored and machine-generated annotations are kept separate. Machine-generated QA is unverified and must not be used as ground truth.
@@ -30,4 +30,4 @@ Native, newly authored and machine-generated annotations are kept separate. Mach
 Group-aware and deterministic. A group takes the most restrictive role of any member. Official training splits are `development`. No split is frozen.
 
 ## Known risks
-Overlap with model pretraining data is unknown. Isolation from several sibling projects is unverified. Some publisher splits share document families. Hash-based detection misses many crops and cannot separate same-template pages; the pilot's geometric screen found well under its pairwise recall in a retrieval-scale control.
+Overlap with model pretraining data is unknown. Isolation from several sibling projects is unverified. Some publisher splits share document families. Overlap screening (overlap-v2.1) still misses about one in five copies cropped to half of each side, and often flags same-template pages.

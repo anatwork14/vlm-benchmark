@@ -6,8 +6,8 @@ Build `p3-b8b76404f1`. Counts only. Nothing here grants evaluation clearance.
 | before | after | images |
 |---|---|---|
 | development | development | 24,165 |
-| evaluation_candidate | evaluation_candidate | 13,709 |
-| evaluation_candidate | quarantine | 2 |
+| evaluation_candidate | evaluation_candidate | 13,699 |
+| evaluation_candidate | quarantine | 12 |
 | quarantine | quarantine | 442 |
 
 ## Role and evidence-level transitions
@@ -15,9 +15,10 @@ Build `p3-b8b76404f1`. Counts only. Nothing here grants evaluation clearance.
 |---|---|---|
 | development / L0 | development / L0 | 17,929 |
 | development / L1 | development / L1 | 6,236 |
-| evaluation_candidate / L0 | evaluation_candidate / L0 | 11,611 |
-| evaluation_candidate / L0 | quarantine / L2 | 2 |
-| evaluation_candidate / L1 | evaluation_candidate / L1 | 2,098 |
+| evaluation_candidate / L0 | evaluation_candidate / L0 | 11,607 |
+| evaluation_candidate / L0 | quarantine / L2 | 6 |
+| evaluation_candidate / L1 | evaluation_candidate / L1 | 2,092 |
+| evaluation_candidate / L1 | quarantine / L2 | 6 |
 | quarantine / L0 | quarantine / L0 | 3 |
 | quarantine / L2 | quarantine / L2 | 71 |
 | quarantine / L3 | quarantine / L3 | 235 |
@@ -55,21 +56,21 @@ The directly flagged copies:
 |---|---|---|---|---|
 | P1_prior_rule | unresolved | suspect_without_authoritative_identity | L2 | 28 |
 | own_evidence | distinct | all_suspects_tied_to_other_documents | L1 | 20 |
-| own_evidence | unresolved | no_suspect_reference_recorded | L2 | 2 |
+| own_evidence | unresolved | no_suspect_reference_recorded | L2 | 12 |
 | own_evidence | unresolved | suspect_without_authoritative_identity | L2 | 43 |
 | source_lineage | same_source | identifier_listed_in_reference | L3 | 235 |
 
-## Unresolved human decisions: 73 images
+## Unresolved human decisions: 83 images
 Private queue `private/p3/review/l2_queue_<build>.jsonl`, Vietnamese and non-development records first. Verdicts go through the console export into `external_adjudications.jsonl`.
 
 | source | images |
 |---|---|
-| CORD | 3 |
+| CORD | 10 |
 | ChartQA | 4 |
 | MMDocBench | 21 |
 | SROIE | 21 |
 | TAT-DQA | 2 |
-| VietFinTab | 14 |
+| VietFinTab | 17 |
 | VietnameseTableVQA | 8 |
 
 ## External isolation coverage

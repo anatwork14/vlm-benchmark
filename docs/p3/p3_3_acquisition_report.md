@@ -31,5 +31,8 @@ Exists (6,747 images, 20,409 QA), ungated, but **no licence** on either Hugging 
 
 Still no verified, licensed Vietnamese KIE, form, or grounded-VQA source. English chart data was not expanded.
 
+## Later workstreams
+The separate [P3.6 report](p3_6_qualification_report.md) records a further source screen; its additions are not part of the P3.3 pilot.
+
 ## Sources in use
-No new images or QA. Changes found by the audit: VnPDFFinancial names no PDF sources (treat redistribution as needs_review); MMDocBench's CC BY-SA cannot be assumed to cover upstream images; VietnameseTableVQA's tag looks inconsistent with its Wikipedia upstream; FUNSD official terms exist (non-commercial), so using it is now a PI decision.
+No new images or QA. SROIE OCR was found to be truncated and removed from the pilot ([annotation quality](p3_3_annotation_quality_report.md)). Changes found by the audit: VnPDFFinancial names no PDF sources (treat redistribution as needs_review); MMDocBench's CC BY-SA cannot be assumed to cover upstream images; VietnameseTableVQA's tag looks inconsistent with its Wikipedia upstream; FUNSD official terms exist (non-commercial), so using it is now a PI decision.

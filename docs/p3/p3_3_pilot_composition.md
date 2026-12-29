@@ -1,12 +1,12 @@
 # P3.3 pilot candidate: composition and statistical profile
 
-State `CANDIDATE_FREEZE_NOT_AUTHORIZED`, build `p3-b8b76404f1`. Selected from metadata and hashes only; no model output used. **Human-verified annotations: 0.** Digest of the private manifest: `659065561ebf659e5dfae6333c7cab27b4a560b83cb88b124cde0763aa2ce7b0`.
+State `CANDIDATE_FREEZE_NOT_AUTHORIZED`, build `p3-b8b76404f1`. Selected from metadata and hashes only; no model output used. **Human-verified annotations: 0.** Digest of the private manifest: `8d4a6fe7379c29c18ad9ec65dc9b2f075860fdc3d0108273a139a951249cf273`.
 
 ## Cells (instances: OCR and KIE = one image; VQA = one QA pair, in one track only)
 | cell | instances | target |
 |---|---|---|
 | en:kie | 150 | 150 |
-| en:ocr | 150 | 150 |
+| en:ocr | 2 | 150 |
 | en:vqa_answer_only | 300 | 300 |
 | en:vqa_grounded | 150 | 150 |
 | vi:kie | 0 | 150 |
@@ -14,13 +14,13 @@ State `CANDIDATE_FREEZE_NOT_AUTHORIZED`, build `p3-b8b76404f1`. Selected from me
 | vi:vqa_answer_only | 0 | 300 |
 | vi:vqa_grounded | 0 | 150 |
 
-Total **900** instances on **529** images (130 reserve), 450 QA pairs, 15,303 OCR regions, 600 KIE fields. Infeasible: vi:kie, vi:vqa_answer_only, vi:vqa_grounded (no source-native annotation in any eligible Vietnamese source).
+Total **752** instances on **529** images (130 reserve), 450 QA pairs, 7,573 OCR regions, 600 KIE fields. Infeasible: en:ocr, vi:kie, vi:vqa_answer_only, vi:vqa_grounded (Vietnamese KIE and VQA: no source-native annotation in any eligible source; English OCR: SROIE OCR excluded as truncated at commas).
 
 ## Images by source, language, document type
 | source | images | instances |
 |---|---|---|
 | MMDocBench | 152 | 288 |
-| SROIE | 150 | 298 |
+| SROIE | 150 | 150 |
 | VietFinTab | 150 | 150 |
 | ChartQA | 75 | 150 |
 | TAT-DQA | 2 | 14 |
@@ -78,13 +78,13 @@ Numeric-typed answers 216 of 450 QA; evidence regions 161.
 | L0 | 430 |
 | L1 | 99 |
 
-Overlap screen `overlap-v2.1`: every selected image is `distinct` against the local references only. Images with items dropped for failing annotation checks: 5.
+Overlap screen `overlap-v2.1`: every selected image is `distinct` against the local references only. Images with items dropped for failing annotation checks: 191.
 
 ## Annotation completeness
 | source and type | items | hard failures |
 |---|---|---|
-| CORD:kie_field | 840 | 0 |
-| CORD:ocr | 86 | 0 |
+| CORD:kie_field | 782 | 0 |
+| CORD:ocr | 79 | 0 |
 | ChartQA:vqa | 1970 | 5 |
 | MMDocBench:vqa | 551 | 0 |
 | SROIE:kie_field | 744 | 0 |

@@ -49,7 +49,8 @@ def main(argv=None):
         table(["cell", "instances", "target"], [[k, c["instances"], c["target"]] for k, c in sorted(s["cells"].items())]),
         "", f"Total **{s['instances']}** instances on **{s['images']}** images ({s['reserve']} reserve), {s['qa_pairs']} QA pairs, "
         f"{s['ocr_regions']:,} OCR regions, {s['kie_fields']} KIE fields. Infeasible: {', '.join(s['infeasible_cells'])} "
-        "(no source-native annotation in any eligible Vietnamese source).",
+        "(Vietnamese KIE and VQA: no source-native annotation in any eligible source; English OCR: SROIE OCR excluded as "
+        "truncated at commas).",
         "", "## Images by source, language, document type",
         table(["source", "images", "instances"], [[k, v, s["instances_by_source"][k]] for k, v in count(lambda m: m["source"])]), "",
         table(["language", "images"], count(lambda m: m["language"])), "",
