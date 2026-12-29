@@ -21,7 +21,7 @@ Diagnostic evaluation of existing vision-language models on Vietnamese and Engli
 These statuses are engineering screening labels, not legal advice. Raw data is not redistributed.
 
 ## Composition and limits
-38,318 images are standardized; 1,720 are evaluation candidates and none is cleared. Only one candidate is Vietnamese, there are no form documents, and privacy has not been reviewed. See the [final readiness report](../../docs/p3/final_readiness_report.md).
+38,318 images are standardized (37,710 unique). 11,448 have the candidate role (8,354 vi, 2,986 en, 108 other), 2,365 of them with source-native annotation; none is verified or cleared. Vietnamese candidates come from only 55 split groups, there are no form documents, and privacy has not been reviewed. See the [P3.1 report](../../docs/p3/p3_1_report.md).
 
 ## Annotation provenance
 Native, newly authored and machine-generated annotations are kept separate. Machine-generated QA is unverified and must not be used as ground truth.
@@ -30,4 +30,4 @@ Native, newly authored and machine-generated annotations are kept separate. Mach
 Group-aware and deterministic. A group takes the most restrictive role of any member. Official training splits are `development`. No split is frozen.
 
 ## Known risks
-Overlap with model pretraining data is unknown. Isolation from several sibling projects is unverified. Some publisher splits share document families.
+Overlap with model pretraining data is unknown. Isolation from several sibling projects is unverified. Some publisher splits share document families. The duplicate detector misses many crops and cannot separate same-template pages.

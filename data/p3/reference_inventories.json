@@ -20,6 +20,7 @@
     "SCOPE": {"basis": "SCOPE inventories are covered by the BIND data/ directories; no separate authorized directory", "dirs": []},
     "P1": {
       "basis": "P1 canonical inventory (own prior pool, read-only)",
+      "internal": true,
       "dirs": ["vlm-benchmark/private/p1/review-v1", "vlm-benchmark/private/p1/p1-3-v1/mmdoc_images"]}
   },
   "sealed_never_opened": ["trustworthy-vlm/runs/starlight-tritask-confirm", "data/bind_v14_pilot_eval_sealed",

@@ -15,11 +15,14 @@ from .validate import validate_build
 SOURCES = Path("data/p3/acquisition_sources.json")
 
 
+BUILD_CODE = ("build.py", "common.py", "counts.py", "isolation.py", "qa.py", "schema.py", "splits.py", "stats.py")
+
+
 def build_id(pins: dict) -> str:
     """Source pins plus the transformation code, so a code change never reuses an old build."""
     code = Path(__file__).parent
     h = hashlib.sha256(json.dumps(pins, sort_keys=True).encode())
-    for f in sorted([*code.glob("*.py"), *code.glob("adapters/*.py")]):
+    for f in [code / n for n in BUILD_CODE] + sorted(code.glob("adapters/*.py")):
         h.update(f.read_bytes())
     h.update(B.DECISIONS.read_bytes() if B.DECISIONS.exists() else b"")
     return "p3-" + h.hexdigest()[:10]
@@ -96,7 +99,7 @@ def cmd_validate(a) -> int:
     iso = sub("isolation") / b.name
     res = validate_build(b, isolation_dir=iso if iso.exists() else None, require_isolation=iso.exists())
     write_json(sub("reports") / f"validation_{b.name}.json", res)
-    print(json.dumps({k: res[k] for k in ("documents", "error_codes")}, ensure_ascii=False))
+    print(json.dumps({k: res[k] for k in ("documents", "error_codes", "outcomes")}, ensure_ascii=False))
     rc = 1 if res["errors"] else 0
     if not a.skip_tests:
         t = subprocess.run([sys.executable, "-m", "pytest", "-q", "tests"], check=False)
@@ -109,8 +112,17 @@ def cmd_isolation(a) -> int:
 
 
 def cmd_report(a) -> int:
-    from . import report
-    return report.main([str(latest())])
+    from . import accounting, conservation, report
+    cons = sub("reports") / "conservation.json"
+    if not cons.exists():
+        conservation.main(["--raw", str(sub("raw")), "--out", str(cons)])
+    rc = report.main([str(latest())])
+    cfg = read_json(SOURCES)
+    prev = sub("canonical") / cfg.get("previous_build", "")
+    args = [str(latest())]
+    if cfg.get("previous_build") and (sub("isolation") / prev.name / "lineage_overlay.json").exists():
+        args += ["--previous", str(prev)]
+    return rc or accounting.main(args)
 
 
 def main(argv=None):

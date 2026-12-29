@@ -44,13 +44,19 @@ def pii_flags(texts: list[str]) -> dict:
     return scan_pii(texts)
 
 
+def _words(t) -> str:
+    return " ".join(nfc_(str(t)).split())
+
+
 def quarantine_invalid(docs: list[dict], ocr_rows: list[dict], qa_rows: list[dict]):
     """Divert annotations that must not be used; nothing is repaired or invented.
 
-    OCR pages failing schema validation; repeated question ids are kept once when
-    identical and all diverted when their answers disagree. Raw data stays untouched."""
+    QA identity is (page, question text): identical repeats are counted once (preferring the
+    source-native copy) and logged; different answers to the same question are all diverted;
+    empty answers to answerable questions are diverted. Several different questions on one
+    image are all kept. OCR pages failing schema validation are diverted."""
     size = {d["canonical_document_id"]: (d["image_width"], d["image_height"]) for d in docs}
-    bad, ocr, byq = [], [], {}
+    bad, ocr, byq, collapsed, qa = [], [], {}, [], []
     for r in ocr_rows:
         try:
             schema.validate_ocr_page(r, *size[r["canonical_document_id"]])
@@ -58,13 +64,20 @@ def quarantine_invalid(docs: list[dict], ocr_rows: list[dict], qa_rows: list[dic
         except schema.SchemaError as e:
             bad.append({"task": "ocr", "reason": str(e), "row": r})
     for q in qa_rows:
-        byq.setdefault(q["question_id"], []).append(q)
-    qa = []
-    for qid, rows in byq.items():
-        if len({canonical_json([q["canonical_document_id"], q["answers_original"]]) for q in rows}) == 1:
-            qa.append(min(rows, key=canonical_json))
-        else:
-            bad += [{"task": "vqa", "reason": "conflicting_answers_for_question_id", "row": q} for q in rows]
+        if q.get("answerability", "answerable") == "answerable" and not any(_words(a) for a in q["answers_original"]):
+            bad.append({"task": "vqa", "reason": "empty_answer", "row": q})
+            continue
+        byq.setdefault((q["canonical_document_id"], _words(q["question_original"])), []).append(q)
+    for (cid, _), rows in byq.items():
+        if len({canonical_json(sorted({_words(a) for a in q["answers_original"]})) for q in rows}) > 1:
+            bad += [{"task": "vqa", "reason": "conflicting_answers_for_question", "row": q} for q in rows]
+            continue
+        rows = sorted(rows, key=lambda q: (q.get("provenance") != "source_native", canonical_json(q)))
+        qa.append(rows[0])
+        if len(rows) > 1:
+            collapsed.append({"task": "vqa", "reason": "identical_repeat", "question_id": rows[0]["question_id"],
+                              "canonical_document_id": cid, "dropped_rows": len(rows) - 1,
+                              "dropped_ids": [q["question_id"] for q in rows[1:]]})
     for task, key, kept in (("ocr", ("ocr_regions", "ocr_transcript"), ocr), ("vqa", ("vqa",), qa)):
         have = {r["canonical_document_id"] for r in kept}
         lost = {b["row"]["canonical_document_id"] for b in bad if b["task"] == task} - have
@@ -74,7 +87,7 @@ def quarantine_invalid(docs: list[dict], ocr_rows: list[dict], qa_rows: list[dic
                     if k in d["annotation_types"]:
                         d["annotation_types"][k] = "unavailable"
                         d["annotation_provenance"].pop(k, None)
-    return ocr, qa, sorted(bad, key=canonical_json)
+    return ocr, qa, sorted(bad, key=canonical_json), sorted(collapsed, key=canonical_json)
 
 
 def build(adapters: list[tuple[str, Path]], out: Path, *, limit=None, decisions: dict | None = None) -> dict:
@@ -164,8 +177,12 @@ def build(adapters: list[tuple[str, Path]], out: Path, *, limit=None, decisions:
             if "upstream_family" in d:
                 doc["upstream_family"] = d["upstream_family"]
             docs.append(doc)
-    ocr_rows, qa_rows, quarantined = quarantine_invalid(docs, ocr_rows, qa_rows)
+    ocr_rows, qa_rows, quarantined, collapsed = quarantine_invalid(docs, ocr_rows, qa_rows)
     docs.sort(key=lambda r: r["canonical_document_id"])
+    first = {}
+    for d in docs:  # one canonical record per pixel content; repeats keep provenance and annotations
+        d["duplicate_of"] = first.get(d["pixel_sha256"])
+        first.setdefault(d["pixel_sha256"], d["canonical_document_id"])
     # internal duplicate audit -> groups -> roles
     unlinked = Counter()
     pairs = isolation.internal_pairs(docs, verify=isolation.pixel_verifier(docs, out), stats=unlinked)
@@ -186,6 +203,7 @@ def build(adapters: list[tuple[str, Path]], out: Path, *, limit=None, decisions:
     write_jsonl(out / "annotations/kie.jsonl", kie_rows)
     write_jsonl(out / "annotations/vqa.jsonl", qa_rows)
     write_jsonl(out / "annotations/quarantined.jsonl", quarantined)
+    write_jsonl(out / "annotations/collapsed.jsonl", collapsed)
     write_json(out / "internal_duplicate_pairs.json", {"pairs": pairs, "relation_counts": dict(Counter(p["relation"] for p in pairs)),
                                                     "unlinked_hash_matches": dict(unlinked)})
     inv = {str(p.relative_to(out)): sha256_file(p) for p in sorted(out.rglob("*")) if p.is_file()

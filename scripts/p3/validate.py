@@ -116,8 +116,14 @@ def validate_build(build: Path, *, require_isolation: bool = True, check_pixels:
         if "document_family_id" in d:
             fam_roles[d["document_family_id"]].add((d.get("role", "evaluation_candidate"), d.get("original_split")))
             grp_roles[d.get("split_group_id")].add(d.get("role", "evaluation_candidate"))
+    upstream = 0
     for f, v in fam_roles.items():
-        if len({r for r, _ in v}) > 1 or len({s for _, s in v}) > 1:
+        roles, splits = {r for r, _ in v}, {s for _, s in v}
+        if len(splits) > 1:
+            upstream += 1
+            warns.append(f"W_UPSTREAM_SPLIT_CONFLICT: {f} spans publisher splits {sorted(map(str, splits))}")
+        # benchmark leakage: roles straddled, or a publisher-conflicted family reaching evaluation
+        if len(roles) > 1 or (len(splits) > 1 and roles & {"evaluation_candidate", "frozen_evaluation"}):
             _err(errs, "E_FAMILY_LEAK", f"{f} spans {sorted(map(str, v))}")
     for g, v in grp_roles.items():
         if len(v) > 1:
@@ -163,5 +169,15 @@ def validate_build(build: Path, *, require_isolation: bool = True, check_pixels:
             src = {r["id"]: r for r in read_jsonl(rp)}
             for m in check_requests(read_jsonl(rq), src):
                 _err(errs, "E_REQUEST_LEAK", m)
-    return {"errors": errs, "warnings": warns, "documents": len(docs),
+    codes = {e.split(":")[0] for e in errs}
+    iso_codes = {"E_CROSS_PROJECT_EXACT", "E_CROSS_PROJECT_DERIVED", "E_NO_ISOLATION"}
+    split_codes = {"E_FAMILY_LEAK", "E_GROUP_LEAK"}
+    outcomes = {
+        "source_integrity": "FAIL" if codes - iso_codes - split_codes - {"E_UNAUTHORIZED_INFERENCE"} else "PASS",
+        "upstream_split_conflicts": {"state": "PRESENT" if upstream else "NONE", "families": upstream},
+        "benchmark_split_integrity": "FAIL" if codes & split_codes else "PASS",
+        "cross_project_isolation": "FAIL" if codes & iso_codes else "NOT_ESTABLISHED",
+        "release_authorization": "NOT_AUTHORIZED",
+    }
+    return {"errors": errs, "warnings": warns, "documents": len(docs), "outcomes": outcomes,
             "error_codes": dict(Counter(e.split(":")[0] for e in errs))}

@@ -1,5 +1,7 @@
 # P3.0 final readiness report
 
+> Superseded by the [P3.1 report](p3_1_report.md). Kept as the record of build `p3-c03d6d36df`.
+
 Build `p3-c03d6d36df`, 2026-12-29. Aggregate counts only. Full tables: [aggregate report](aggregate_report.md).
 
 **The full-scale benchmark is not built.** The pipeline works and is reproducible, but no sample is cleared, usable candidates are far below target, and Vietnamese coverage among candidates is one image.

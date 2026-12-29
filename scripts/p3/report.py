@@ -64,10 +64,15 @@ def compute(build: Path, iso_dir: Path | None) -> dict:
     ann_comp = Counter(d["source_dataset"] + ":" + ",".join(f"{k}={v}" for k, v in sorted(d["annotation_types"].items())) for d in docs)
     eligible_images = [d for d in docs if d["role"] == "evaluation_candidate"]
     cand_groups = group_independence(docs, groups, [d["canonical_document_id"] for d in eligible_images])
-    gap = {"images_vs_6000": max(0, TARGET["images"] - counts["canonical_page_images"]),
-           "qa_vs_30000": max(0, TARGET["qa"] - counts["native_qa_pairs"] - counts["newly_authored_qa_pairs"]),
-           "vi_images_vs_3000": max(0, TARGET["vi_images"] - counts["by_language_images"].get("vi", 0)),
-           "en_images_vs_3000": max(0, TARGET["en_images"] - counts["by_language_images"].get("en", 0))}
+    # deficits count VI/EN evaluation candidates only, never the raw inventory (stage detail: accounting.py)
+    cand = [d for d in docs if d["role"] == "evaluation_candidate" and not d.get("duplicate_of")]
+    lang = Counter(d["language"] for d in cand)
+    native = sum(q["provenance"] in ("source_native", "newly_authored_human") for d in cand
+                 if d["language"] in ("vi", "en") for q in qa_by.get(d["canonical_document_id"], []))
+    gap = {"images_vs_6000": max(0, TARGET["images"] - lang["vi"] - lang["en"]),
+           "qa_vs_30000": max(0, TARGET["qa"] - native),
+           "vi_images_vs_3000": max(0, TARGET["vi_images"] - lang["vi"]),
+           "en_images_vs_3000": max(0, TARGET["en_images"] - lang["en"])}
     # strict gap: only images that are candidates AND have at least one annotation-ready task
     ready_imgs = sum(1 for d in eligible_images if any(v == "available" for v in d["annotation_types"].values()))
     return {

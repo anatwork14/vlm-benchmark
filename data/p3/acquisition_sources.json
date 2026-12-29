@@ -50,5 +50,6 @@
       "revision": "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5",
       "blocked": "BLOCKED_LICENSE: no licence on the HF mirror and no retrievable official terms. 16 MB of raw files were fetched before the decision and are kept unconverted."
     }
-  ]
+  ],
+  "previous_build": "p3-c03d6d36df"
 }

@@ -32,6 +32,13 @@ def doc_role(d: dict, dev_only_sources=DEV_ONLY_SOURCES, source_policy: dict | N
 
 def assign_roles(docs: list[dict], groups: dict[str, str], source_policy: dict | None = None) -> dict[str, str]:
     base = {d["canonical_document_id"]: doc_role(d, source_policy=source_policy) for d in docs}
+    splits_of = defaultdict(set)
+    for d in docs:
+        splits_of[d["document_family_id"]].add(d.get("original_split"))
+    for d in docs:
+        cid = d["canonical_document_id"]
+        if len(splits_of[d["document_family_id"]]) > 1 and RESTRICTIVENESS[base[cid]] < RESTRICTIVENESS["development"]:
+            base[cid] = "development"
     worst = {}
     for cid, g in groups.items():
         if g not in worst or RESTRICTIVENESS[base[cid]] > RESTRICTIVENESS[worst[g]]:

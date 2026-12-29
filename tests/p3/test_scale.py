@@ -53,10 +53,24 @@ def test_repeated_and_broken_annotations_are_quarantined_not_repaired():
     docs = [{"canonical_document_id": c, "image_width": 10, "image_height": 10,
              "annotation_types": {"vqa": "available", "ocr_regions": "available"},
              "annotation_provenance": {"vqa": "source_native", "ocr_regions": "source_native"}} for c in ("a", "b")]
-    q = lambda qid, cid, ans: {"question_id": qid, "canonical_document_id": cid, "answers_original": [ans]}
+    q = lambda qid, cid, ans, text=None, prov="source_native": {
+        "question_id": qid, "canonical_document_id": cid, "answers_original": [ans],
+        "question_original": text or qid, "provenance": prov}
     ocr = [{"canonical_document_id": "a", "regions": [{"text_original": "\ufffd", "text_nfc": "\ufffd", "bbox": [0, 0, 1, 1]}]}]
-    kept_ocr, qa, bad = quarantine_invalid(docs, ocr, [q("same", "a", "1"), q("same", "a", "1"),
+    kept_ocr, qa, bad, collapsed = quarantine_invalid(docs, ocr, [q("same", "a", "1"), q("same", "a", "1"),
                                                        q("clash", "b", "1"), q("clash", "b", "2")])
     assert kept_ocr == [] and [x["question_id"] for x in qa] == ["same"] and len(bad) == 3
     assert docs[0]["annotation_types"] == {"vqa": "available", "ocr_regions": "unavailable"}
     assert docs[1]["annotation_types"]["vqa"] == "unavailable"
+    assert [(c["question_id"], c["dropped_rows"]) for c in collapsed] == [("same", 1)]
+
+
+def test_one_image_keeps_all_questions_and_repeats_under_new_ids_count_once():
+    from scripts.p3.build import quarantine_invalid
+    q = lambda qid, text, ans, prov="source_native": {"question_id": qid, "canonical_document_id": "a",
+                                                     "question_original": text, "answers_original": [ans], "provenance": prov}
+    _, qa, bad, collapsed = quarantine_invalid([], [], [
+        q("1", "total?", "5"), q("2", "date?", "5"), q("3", "total ?x", "7"),
+        q("4", "date?", " 5 ", "machine_candidate_unverified"), q("5", "empty?", " ")])
+    assert sorted(x["question_id"] for x in qa) == ["1", "2", "3"]
+    assert [b["reason"] for b in bad] == ["empty_answer"] and collapsed[0]["dropped_ids"] == ["4"]
