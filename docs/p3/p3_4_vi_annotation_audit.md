@@ -22,9 +22,21 @@ Built deterministically via `scripts/p3/vi_candidate_batch.py` from `987` eligib
 | **VI Answer-only VQA** | `300` | **`300`** | `0` | `deterministic_candidate_from_ocr` |
 | **VI Grounded VQA** | `150` | **`150`** | `0` | `deterministic_candidate_from_ocr` (`pixel_xyxy`) |
 
-## 3. Remaining External Blockers Before Freeze
+## 3. Human Review Results (`193` Decisions Exported)
 
-1. **Human review & adjudication** of the `750` Vietnamese candidate instances (`pending_human_review`).
+| Task | Accept (Human-Verified) | Edit | Ambiguous | Reject | Total Reviewed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **VI KIE** | **`107`** | `29` | `8` | `7` | `151` |
+| **VI Grounded VQA** | **`31`** | `0` | `9` | `0` | `40` |
+| **VI Answer-only VQA** | **`2`** | `0` | `0` | `0` | `2` |
+| **Total** | **`140`** | `29` | `17` | `7` | **`193`** |
+
+- Accepted records saved to `private/p3/annotations/vi_candidates_p3_4/verified_vi_human_accepted_v1.jsonl` (git-ignored).
+- **Root-cause finding from human review:** The deterministic heuristic failed to parse **2-tier hierarchical column headers** (parent date/unit spanning sub-columns) and **2-tier row groups** (e.g., `"Các khoản phải thu"` vs `"Các khoản phải trả"`). Human review is **paused** until a proper hierarchical table-structure parser is in place.
+
+## 4. Remaining External Blockers Before Freeze
+
+1. **Hierarchical 2-tier column & row-group parser** before generating any further `VietFinTab` KIE/VQA candidates.
 2. **Human adjudication** of the `71` private L2 overlap packets (`1` proposed overlap).
 3. **Signed cross-project exclusion inventories** from `BIND-Natural`, `BIND-v14-eval`, `SCOPE`, `STARLIGHT-Bench`, `STARLIGHT-TEMPO`, and `STARLIGHT-confirm`.
 4. **License resolution** for `VietFinTab` (`non_commercial_research`) and `VietnameseTableVQA` (`needs_review`).
