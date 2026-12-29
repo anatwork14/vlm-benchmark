@@ -2,7 +2,7 @@
 import io
 import random
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 from scripts.p3 import geomatch, lineage, pilot
 from scripts.p3.pipeline import source_outcome
@@ -71,8 +71,36 @@ def test_eligibility_is_task_specific_and_excludes_held_records():
 
 
 def test_pick_caps_family_and_is_order_independent():
-    docs = [_doc(f"d{i}", family=f"f{i // 5}") for i in range(20)]
+    docs = [_doc(f"d{i}", family=f"f{i // 5}", language="en") for i in range(20)]
     overlay = {d["canonical_document_id"]: {"split_group_id": d["document_family_id"]} for d in docs}
-    a = pilot.pick(docs, overlay, {"SROIE": 100})
+    elig = {d["canonical_document_id"]: {"ocr": {}} for d in docs}
+    a = pilot.pick(docs, overlay, elig, {("en", "ocr"): 100})
     assert len(a) == 4 * pilot.CAP_FAMILY
-    assert a == pilot.pick(docs[::-1], overlay, {"SROIE": 100})
+    assert a == pilot.pick(docs[::-1], overlay, elig, {("en", "ocr"): 100})
+
+
+def test_pick_uses_each_question_in_one_track_only():
+    docs = [_doc(f"d{i}", family=f"f{i}", language="en", source="MMDocBench") for i in range(10)]
+    overlay = {d["canonical_document_id"]: {"split_group_id": d["document_family_id"]} for d in docs}
+    ids = {d["canonical_document_id"]: [f"{d['canonical_document_id']}-q{j}" for j in range(2)] for d in docs}
+    elig = {c: {"vqa_grounded": {"qa_ids": q}, "vqa_answer_only": {"qa_ids": q}} for c, q in ids.items()}
+    out = pilot.pick(docs, overlay, elig, {("en", "vqa_grounded"): 7, ("en", "vqa_answer_only"): 30})
+    used = [q for _, _, qs in out for q in qs]
+    assert len(used) == len(set(used)) == 20
+    assert sum(len(qs) for _, t, qs in out if t == "vqa_grounded") == 7
+
+
+def test_overlap_v2_finds_altered_copies_and_not_another_page(tmp_path):
+    from scripts.p3 import overlap
+    paths = []
+    for i in range(1, 4):
+        paths.append(str(tmp_path / f"{i}.png"))
+        _page(i).save(paths[-1])
+    index = overlap.Index(paths, workers=1)
+    page = _page(1)
+    padded = ImageOps.expand(page, 120, fill="white")
+    half = page.resize((page.width // 2, page.height // 2))
+    for copy in (padded, half):
+        status, hits = overlap.decide(index.screen(copy), overlap.load_thresholds())
+        assert status in ("confirmed", "probable", "ambiguous") and hits[0]["index"] == 0
+    assert overlap.decide(index.screen(_page(9)), overlap.load_thresholds())[0] == "distinct"

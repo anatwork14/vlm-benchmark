@@ -1,0 +1,16 @@
+{
+  "fitted_on": "calibration",
+  "seed": 33,
+  "targets_met_on_calibration": false,
+  "thresholds": {
+    "confirmed_agree": 0.97,
+    "confirmed_max": 0,
+    "confirmed_p98": 14,
+    "min_agree": 0.6,
+    "min_agree_blocks": 15,
+    "min_blocks": 40,
+    "min_inliers": 12,
+    "probable_agree": 0.85
+  },
+  "version": "overlap-v2.1"
+}

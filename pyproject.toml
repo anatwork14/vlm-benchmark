@@ -16,4 +16,4 @@ docfaith = "docfaith.__main__:main"
 packages = ["docfaith"]
 
 [project.optional-dependencies]
-prepare = ["pyarrow>=16", "opencv-python-headless==5.1.0.95"]
+prepare = ["pyarrow>=16", "opencv-python-headless==5.1.0.95", "faiss-cpu==1.16.1"]

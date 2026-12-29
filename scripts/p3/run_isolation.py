@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import evidence, exclusions, isolation as iso, lineage
+from . import evidence, exclusions, isolation as iso, lineage, overlap
 from .common import read_json, read_jsonl, sha256_bytes, sub, write_json, write_jsonl
 from .splits import assign_roles
 
@@ -42,6 +42,10 @@ def load_candidates(docs: list[dict], build: Path) -> evidence.Candidates:
             T[i] = evidence.thumb(im)
     return evidence.Candidates([dict(d["perceptual_hashes"], file_sha256=d["file_sha256"],
                                      pixel_sha256=d["pixel_sha256"]) for d in docs], T)
+
+
+def out_screen(build: Path) -> Path:
+    return sub("isolation") / build.name / f"{overlap.VERSION}.jsonl"
 
 
 def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusion_dir: Path | None = None,
@@ -95,6 +99,23 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
                 if any(exclusions.hid(v) in opaque[k] for k, vs in ids.items() for v in vs):
                     r = found.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": [], "suspects": []})
                     r["level"], r["signals"]["opaque_identifier"] = max(r["level"], 3), 1
+        # v2 image screen (own run against local references, or an owner's run on their own data)
+        index_of = {d["canonical_document_id"]: i for i, d in enumerate(docs)}
+        screens = [exclusion_dir / f"{label}.screen.jsonl"]
+        own = out_screen(build)
+        mine = {e["file_sha256"] for e in ref["entries"] if e.get("file_sha256")}
+        for path_ in screens + ([own] if own.exists() else []):
+            for row in read_jsonl(path_) if path_.exists() else []:
+                hits = [h for h in row["hits"] if path_ != own or h["reference_sha256"] in mine]
+                if not hits or row["canonical_document_id"] not in index_of:
+                    continue
+                r = found.setdefault(index_of[row["canonical_document_id"]],
+                                     {"level": 0, "signals": {}, "min_dhash": 64, "examples": [], "suspects": []})
+                lvl = max(4 if h["exact"] else 3 if h["decision"] == "confirmed" else 2 for h in hits)
+                r["level"] = max(r["level"], lvl)
+                r["signals"]["image_verified"] = sorted({h["decision"] for h in hits})
+                if ref["state"] in ("MISSING", "EMPTY"):
+                    ref["state"] = "PARTIAL"
         counts = Counter()
         for i, r in sorted(found.items()):
             cid = docs[i]["canonical_document_id"]
@@ -137,6 +158,8 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
             if lvl == 2 or (prior and lvl < 2):
                 auto = lineage.adjudicate(by_cid[cid], r.get("suspects", []), identity, listed[label].get(keys[cid]))
                 human = verdicts.get((cid, label))
+                if not human and auto["verdict"] == "distinct" and "image_verified" in r["signals"]:
+                    auto = {"verdict": "unresolved", "basis": "image_verified_suspect", "evidence": None}
                 verdict = human or auto["verdict"]
                 lvl = 1 if verdict == "distinct" else 3 if verdict in ("derived", "same_source") else 2
                 entry = {"canonical_document_id": cid, "source": by_cid[cid]["source_dataset"], "reference_label": label,
@@ -147,7 +170,8 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
             elif lvl == 3:
                 named = listed[label].get(keys[cid])
                 ledger.append({"canonical_document_id": cid, "source": by_cid[cid]["source_dataset"], "reference_label": label,
-                               "origin": "source_lineage" if named else "human_or_opaque_identifier", "signals": r["signals"],
+                               "origin": "source_lineage" if named else "image_verified" if "image_verified" in r["signals"]
+                               else "human_or_opaque_identifier", "signals": r["signals"],
                                "final_level": "L3", "human_verdict": verdicts.get((cid, label)),
                                "automatic": {"verdict": "same_source" if named else "not_applied",
                                              "basis": "identifier_listed_in_reference" if named else "human_or_opaque_identifier",

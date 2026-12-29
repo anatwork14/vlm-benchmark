@@ -8,7 +8,7 @@ export INFERENCE_AUTHORIZED=false
 PYTHON_BIN="${PYTHON:-python3}"
 if [ ! -x "$ROOT/.venv-p3/bin/python" ]; then
   "$PYTHON_BIN" -m venv "$ROOT/.venv-p3"
-  "$ROOT/.venv-p3/bin/python" -m pip install -q -e "$ROOT" pyarrow pytest opencv-python-headless==5.1.0.95
+  "$ROOT/.venv-p3/bin/python" -m pip install -q -e "$ROOT" pyarrow pytest opencv-python-headless==5.1.0.95 faiss-cpu==1.16.1
 fi
 PY="$ROOT/.venv-p3/bin/python"
 for d in cache raw inventory canonical annotations quarantine isolation review manifests reports; do
