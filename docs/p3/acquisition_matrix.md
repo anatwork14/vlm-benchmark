@@ -69,3 +69,13 @@ Not computed. No new candidate is verified as accessible with a licence that per
 - arXiv 2502.19202 (ReceiptVQA / LiGT), arXiv 2511.15090 (BBox-DocVQA), arXiv 2410.13305 (cited wrongly for UIT-DODV; unrelated).
 - Hugging Face API metadata: `letxbe/BoundingDocs`, `ydin0771/formnlu`; `5CD-AI/Viet-Receipt-VQA` returned an authentication error.
 - Search-result pages cited above are claims unless marked verified.
+
+## Addendum (Agent B, web search only; pages not opened, nothing downloaded)
+| Candidate | Why it matters | Status |
+|---|---|---|
+| ReceiptVQA | Paper abstract reports 9,000+ receipts and 60,000+ manual QA | **PENDING**: no download page or licence found. Ask the authors (IJDAR article 10.1007/s10032-025-00515-z) |
+| BuDDIE (arXiv 2404.04003) | English business documents with key-entity extraction and VQA over 1,665 pages; the paper says non-commercial use | **PENDING**: download location and dataset licence not found |
+| FinRAGBench-V (arXiv 2505.17471) | English financial QA on pages, model-generated with manual checks | **PENDING**: licence not found; not publisher-human annotation |
+| Form-NLU | English-language filings, key/value | **PENDING**, as above |
+
+Gap not filled: no verified, licensed source was found for Vietnamese forms, general documents or charts.

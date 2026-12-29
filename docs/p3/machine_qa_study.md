@@ -4,9 +4,9 @@ Status: engineering probe. Nothing here approves a QA record. Checker outcomes a
 
 ## 1. Population
 
-Machine-generated QA in the newest P3 build (`p3-b8b76404f1`, which holds 29,326 after removing invalid and repeated rows; raw total **29,330** rows), all `machine_candidate_unverified`, none human-verified.
+Machine-generated QA in the newest P3 build (`p3-b8b76404f1`: **29,326** rows; the P3.0 build held 29,330, before 1 empty-answer row was quarantined and 3 identical repeats collapsed), all `machine_candidate_unverified`, none human-verified.
 
-| Source | Rows in build | Generation (per dataset card / adapter) | Question language | Evidence boxes |
+| Source | Rows in P3.0 build | Generation (per dataset card / adapter) | Question language | Evidence boxes |
 |---|---:|---|---|---|
 | ChartQA `augmented` | 22,785 (of 23,111 raw augmented rows) | generated text, not human-written (ChartQA card; adapter) | en | none |
 | VietnameseTableVQA | 6,545 | Gemini-1.5-Flash generated (card) | vi | none |
