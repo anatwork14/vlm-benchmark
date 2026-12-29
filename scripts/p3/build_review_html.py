@@ -5,12 +5,14 @@ Outputs strictly to private/p3/review/p3_4_human_review_console.html (git-ignore
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 
 ROOT = Path("/home/anbui/projects/vlm-benchmark-p3")
 BUILD_DIR = ROOT / "private/p3/canonical/p3-b8b76404f1"
-CAND_DIR = ROOT / "private/p3/annotations/vi_candidates_p3_4"
-OUT_HTML = ROOT / "private/p3/review/p3_4_human_review_console.html"
+BATCH = sys.argv[1] if len(sys.argv) > 1 else "p3_4"
+CAND_DIR = ROOT / f"private/p3/annotations/vi_candidates_{BATCH}"
+OUT_HTML = ROOT / f"private/p3/review/{BATCH}_human_review_console.html"
 OUT_HTML.parent.mkdir(parents=True, exist_ok=True)
 
 def load_jsonl(p: Path) -> list[dict]:
@@ -104,7 +106,7 @@ def main() -> None:
 
 <script>
 const DATA = {payload_json};
-const STORE_KEY = "p3_4_review_decisions_v1";
+const STORE_KEY = "{BATCH}_review_decisions_v1";
 let decisions = JSON.parse(localStorage.getItem(STORE_KEY) || "{{}}");
 let currentTab = "vi_vqa_grounded";
 let currentIdx = 0;
@@ -223,7 +225,7 @@ function exportDecisions() {{
   const blob = new Blob([JSON.stringify({{exported_at: new Date().toISOString(), decisions}}, null, 2)], {{type: "application/json"}});
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = "p3_4_review_decisions.json";
+  a.download = "{BATCH}_review_decisions.json";
   a.click();
 }}
 

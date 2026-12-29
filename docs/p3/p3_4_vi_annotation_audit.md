@@ -34,9 +34,11 @@ Built deterministically via `scripts/p3/vi_candidate_batch.py` from `987` eligib
 - Accepted records saved to `private/p3/annotations/vi_candidates_p3_4/verified_vi_human_accepted_v1.jsonl` (git-ignored).
 - **Root-cause finding from human review:** The deterministic heuristic failed to parse **2-tier hierarchical column headers** (parent date/unit spanning sub-columns) and **2-tier row groups** (e.g., `"Các khoản phải thu"` vs `"Các khoản phải trả"`). Human review is **paused** until a proper hierarchical table-structure parser is in place.
 
+> **Update:** full-batch re-review and the two-tier parser are in `p3_4_label_review.md`. The 140 accepted records need re-review before use.
+
 ## 4. Remaining External Blockers Before Freeze
 
-1. **Hierarchical 2-tier column & row-group parser** before generating any further `VietFinTab` KIE/VQA candidates.
+1. **Human review of the v3 batch** (`vi_candidates_p3_5`), including a digit-by-digit check of values.
 2. **Human adjudication** of the `71` private L2 overlap packets (`1` proposed overlap).
 3. **Signed cross-project exclusion inventories** from `BIND-Natural`, `BIND-v14-eval`, `SCOPE`, `STARLIGHT-Bench`, `STARLIGHT-TEMPO`, and `STARLIGHT-confirm`.
 4. **License resolution** for `VietFinTab` (`non_commercial_research`) and `VietnameseTableVQA` (`needs_review`).
