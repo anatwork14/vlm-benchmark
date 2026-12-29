@@ -33,3 +33,12 @@ Same question with conflicting answers on one image: 0.
 - **SROIE: 180 of 744 field values do not occur literally in that page's OCR text** (punctuation and case ignored). This can be a label normalization or a transcription difference; each needs a look before use as KIE ground truth. SROIE fields have no evidence boxes.
 - MMDocBench and TAT-DQA provide the only grounded QA; median evidence region is about 0.1% of the page.
 - The 5 ChartQA questions with damaged encoding are excluded from the pilot.
+
+## Findings from the separate P3.4 label review that affect this pilot
+Another workstream reviewed VietFinTab images ([P3.4 label review](p3_4_label_review.md)). Its reviewer was a model, not a person, and these points were not re-checked here:
+- VietFinTab's own OCR text is wrong in some cells (often a spurious or substituted leading `0` or `1`); it reports that this text is **not ground truth**.
+- Some VietFinTab pages tagged `vi` are English-language tables (9 of 152 reviewed).
+
+The pilot's whole `vi:ocr` cell (150 instances) comes from that OCR text. It must be treated as unverified until a person checks it, and the language of each page confirmed.
+
+P3.4 also records human decisions on its own derived Vietnamese candidates (140 accepted, later found to need re-review). Those candidates are not source-native and are **not** part of this pilot, so the pilot's verified count stays 0.
