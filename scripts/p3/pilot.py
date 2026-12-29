@@ -14,6 +14,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
+from . import annotation_qa as Q
 from . import overlap
 from . import requests as R
 from .common import read_json, read_jsonl, sha256_bytes, sub, write_json, write_jsonl
@@ -65,6 +66,25 @@ def eligibility(doc: dict, o: dict, ann: dict) -> dict:
         grounded = sorted(q["question_id"] for q in qa if (q.get("evidence") or {}).get("status") == "available")
         if grounded:
             out["vqa_grounded"] = {"qa_ids": grounded}
+    return out
+
+
+def drop_failed(doc: dict, tasks: dict, ann: dict) -> dict:
+    """Remove items failing a hard annotation contract check (see annotation_qa)."""
+    cid, out = doc["canonical_document_id"], dict(tasks)
+    if "ocr" in out and any(Q.hard(Q.ocr_errors(r, doc)) for r in ann["ocr"].get(cid, []) if r.get("regions")):
+        del out["ocr"]
+    if "kie" in out and any(Q.hard(Q.field_errors(f, doc)) for r in ann["kie"].get(cid, []) for f in r.get("fields", [])):
+        del out["kie"]
+    for task, grounded in (("vqa_answer_only", False), ("vqa_grounded", True)):
+        if task not in out:
+            continue
+        qa = {q["question_id"]: q for q in ann["vqa"].get(cid, [])}
+        ids = [i for i in out[task]["qa_ids"] if not Q.hard(Q.qa_errors(qa[i], doc, grounded))]
+        if ids:
+            out[task] = {"qa_ids": ids}
+        else:
+            del out[task]
     return out
 
 
@@ -177,6 +197,10 @@ def screen_status(iso: Path) -> dict:
 def build_pilot(build: Path, iso: Path, out: Path) -> dict:
     docs, overlay, ann = load(build, iso)
     elig = {d["canonical_document_id"]: e for d in docs if (e := eligibility(d, overlay[d["canonical_document_id"]], ann))}
+    checked = {d["canonical_document_id"]: drop_failed(d, elig[d["canonical_document_id"]], ann)
+               for d in docs if d["canonical_document_id"] in elig}
+    failed_checks = sum(checked[c] != elig[c] for c in elig)
+    elig = {c: v for c, v in checked.items() if v}
     write_json(out / "task_inventory.json", inventory(docs, overlay, elig))
     for task in TASKS:
         write_jsonl(out / f"task_{task}.jsonl", [{"canonical_document_id": d["canonical_document_id"], "language": d["language"],
@@ -269,6 +293,7 @@ def build_pilot(build: Path, iso: Path, out: Path) -> dict:
                "largest_source_share": share(lambda m: m["source"]),
                "largest_template_or_issuer_count": share(lambda m: bykey[m["canonical_document_id"]])[1],
                "eligible_images": len(elig), "excluded_by_screen": dict(Counter(excluded.values())),
+               "images_with_items_failing_contract_checks": failed_checks,
                "screen_detector": overlap.VERSION, "requests": len(reqs), "request_errors": errors[:20],
                "human_verified_annotations": 0}
     write_json(out / "summary.json", summary)

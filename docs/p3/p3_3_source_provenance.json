@@ -1,0 +1,71 @@
+{
+ "build": "p3-b8b76404f1",
+ "canonical_tree_sha256": "435a0d7ab7f74c74008d413e38463cf97997027df6e2014bc696f4d705b5c391",
+ "sources": [
+  {
+   "repo": "VietFinTabGroup/VietFinTab",
+   "revision": "6e41a8941ef78fb53c750c622151ce1f2c24c688",
+   "adapter": "VietFinTab",
+   "blocked": null
+  },
+  {
+   "repo": "jsdnrs/ICDAR2019-SROIE",
+   "revision": "bffe40c26759f3376ec2b3ae9031dbba54cd587c",
+   "adapter": "SROIE",
+   "blocked": null
+  },
+  {
+   "repo": "naver-clova-ix/cord-v2",
+   "revision": "7f0115a4b758a71d6473b8d085751692da2fef98",
+   "adapter": "CORD",
+   "blocked": null
+  },
+  {
+   "repo": "next-tat/MMDocBench",
+   "revision": "07a46c30261543695a23d062be4d99a08e4179f8",
+   "adapter": "MMDocBench",
+   "blocked": null
+  },
+  {
+   "repo": "next-tat/TAT-DQA",
+   "revision": "bc46208b22f0bfe47152c98fd0938d238ce868c2",
+   "adapter": "TAT-DQA",
+   "blocked": null
+  },
+  {
+   "repo": "ahmed-masry/ChartQA",
+   "revision": "af8b6f5c08c95085271561c2a3f9d15f2b5a9031",
+   "adapter": "ChartQA",
+   "blocked": null
+  },
+  {
+   "repo": "YuukiAsuna/VietnameseTableVQA",
+   "revision": "96a40888df28991b6fd81fe96875ba3ad2a3daac",
+   "adapter": "VietnameseTableVQA",
+   "blocked": null
+  },
+  {
+   "repo": "kiethuynhanh/vnpdf-financial-reports-dataset",
+   "revision": "09a2175b8c0512fde650805c9e4689509ceca62a",
+   "adapter": "VnPDFFinancial",
+   "blocked": null
+  },
+  {
+   "repo": "nielsr/funsd",
+   "revision": "7e7eeeedd84ce86540eb83cbbf7c75a3fcc7c7a5",
+   "adapter": "FUNSD",
+   "blocked": "BLOCKED_LICENSE: no licence on the HF mirror and no retrievable official terms. 16 MB of raw files were fetched before the decision and are kept unconverted."
+  }
+ ],
+ "ReceiptVQA": {
+  "url": "https://github.com/phong-lt/LiGT_VQA",
+  "retrieved": "2026-12-29",
+  "file": "ReceiptVQA_annotations.zip",
+  "sha256": "226f7dcc6421115da254b2809dc9ebfd138be0c2f175a9c1c12f7a46ae6127ea",
+  "images_obtained": false
+ },
+ "ledgers_private_sha256": {
+  "candidate_ledger": "508630e98d7e0058c9a22026f4b5ba5adc520c6265005ff755adc666fa1c0e3d",
+  "quarantine_ledger": "beaa046a9ca4a8e12176b7bf8fb7803e5c2cae29fbbbc077077eb030b652c364"
+ }
+}

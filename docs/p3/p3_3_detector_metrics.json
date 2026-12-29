@@ -1,0 +1,692 @@
+{
+ "calibration": {
+  "by_category": {
+   "aspect": {
+    "any_flag": 119,
+    "n": 120,
+    "recall": [
+     0.9583,
+     0.9062,
+     0.9821
+    ],
+    "retrieval_recall": [
+     0.9583,
+     0.9062,
+     0.9821
+    ],
+    "retrieved": 115,
+    "true_found": 115
+   },
+   "border_removal": {
+    "any_flag": 60,
+    "n": 60,
+    "recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieved": 60,
+    "true_found": 60
+   },
+   "crop_mild": {
+    "any_flag": 180,
+    "n": 180,
+    "recall": [
+     1.0,
+     0.9791,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9791,
+     1
+    ],
+    "retrieved": 180,
+    "true_found": 180
+   },
+   "crop_severe": {
+    "any_flag": 158,
+    "n": 180,
+    "recall": [
+     0.85,
+     0.7906,
+     0.8948
+    ],
+    "retrieval_recall": [
+     0.9333,
+     0.8871,
+     0.9615
+    ],
+    "retrieved": 168,
+    "true_found": 153
+   },
+   "downsample": {
+    "any_flag": 180,
+    "n": 180,
+    "recall": [
+     0.9833,
+     0.9522,
+     0.9943
+    ],
+    "retrieval_recall": [
+     0.9833,
+     0.9522,
+     0.9943
+    ],
+    "retrieved": 177,
+    "true_found": 177
+   },
+   "exact": {
+    "any_flag": 60,
+    "n": 60,
+    "recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieved": 60,
+    "true_found": 60
+   },
+   "jpeg": {
+    "any_flag": 240,
+    "n": 240,
+    "recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieved": 240,
+    "true_found": 240
+   },
+   "padding": {
+    "any_flag": 240,
+    "n": 240,
+    "recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieved": 240,
+    "true_found": 240
+   },
+   "partial_overlap": {
+    "any_flag": 58,
+    "n": 60,
+    "recall": [
+     0.95,
+     0.863,
+     0.9829
+    ],
+    "retrieval_recall": [
+     0.9667,
+     0.8864,
+     0.9908
+    ],
+    "retrieved": 58,
+    "true_found": 57
+   },
+   "photometric": {
+    "any_flag": 239,
+    "n": 240,
+    "recall": [
+     0.9958,
+     0.9768,
+     0.9993
+    ],
+    "retrieval_recall": [
+     0.9958,
+     0.9768,
+     0.9993
+    ],
+    "retrieved": 239,
+    "true_found": 239
+   },
+   "reencode": {
+    "any_flag": 60,
+    "n": 60,
+    "recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9398,
+     1.0
+    ],
+    "retrieved": 60,
+    "true_found": 60
+   },
+   "rotation": {
+    "any_flag": 180,
+    "n": 180,
+    "recall": [
+     1.0,
+     0.9791,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9791,
+     1
+    ],
+    "retrieved": 180,
+    "true_found": 180
+   },
+   "screenshot": {
+    "any_flag": 60,
+    "n": 60,
+    "recall": [
+     0.95,
+     0.863,
+     0.9829
+    ],
+    "retrieval_recall": [
+     0.9667,
+     0.8864,
+     0.9908
+    ],
+    "retrieved": 58,
+    "true_found": 57
+   },
+   "upsample": {
+    "any_flag": 120,
+    "n": 120,
+    "recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieved": 120,
+    "true_found": 120
+   }
+  },
+  "near_duplicate": {
+   "any_flag": 1894,
+   "n": 1920,
+   "recall": [
+    0.9781,
+    0.9706,
+    0.9838
+   ],
+   "retrieved": 1895,
+   "true_found": 1878
+  },
+  "negatives": {
+   "ambiguous": 37,
+   "distinct": 96,
+   "flag_rate": [
+    0.36,
+    0.2876,
+    0.4394
+   ],
+   "flagged": 54,
+   "n": 150,
+   "probable": 17
+  },
+  "negatives_by_source": {
+   "ChartQA": {
+    "ambiguous": 8,
+    "distinct": 5,
+    "flag_rate": [
+     0.75,
+     0.5313,
+     0.8881
+    ],
+    "flagged": 15,
+    "n": 20,
+    "probable": 7
+   },
+   "MMDocBench": {
+    "distinct": 19,
+    "flag_rate": [
+     0.05,
+     0.0089,
+     0.2361
+    ],
+    "flagged": 1,
+    "n": 20,
+    "probable": 1
+   },
+   "SROIE": {
+    "ambiguous": 3,
+    "distinct": 10,
+    "flag_rate": [
+     0.5,
+     0.2993,
+     0.7007
+    ],
+    "flagged": 10,
+    "n": 20,
+    "probable": 7
+   },
+   "TAT-DQA": {
+    "distinct": 20,
+    "flag_rate": [
+     0.0,
+     0,
+     0.1611
+    ],
+    "flagged": 0,
+    "n": 20
+   },
+   "VietFinTab": {
+    "ambiguous": 2,
+    "distinct": 17,
+    "flag_rate": [
+     0.15,
+     0.0524,
+     0.3604
+    ],
+    "flagged": 3,
+    "n": 20,
+    "probable": 1
+   },
+   "VietnameseTableVQA": {
+    "ambiguous": 1,
+    "distinct": 19,
+    "flag_rate": [
+     0.05,
+     0.0089,
+     0.2361
+    ],
+    "flagged": 1,
+    "n": 20
+   },
+   "synthetic_same_template": {
+    "ambiguous": 23,
+    "distinct": 6,
+    "flag_rate": [
+     0.8,
+     0.6269,
+     0.905
+    ],
+    "flagged": 24,
+    "n": 30,
+    "probable": 1
+   }
+  },
+  "thresholds": {
+   "confirmed_agree": 0.97,
+   "confirmed_max": 0,
+   "confirmed_p98": 14,
+   "min_agree": 0.6,
+   "min_agree_blocks": 15,
+   "min_blocks": 40,
+   "min_inliers": 12,
+   "probable_agree": 0.85
+  },
+  "version": "overlap-v2.1"
+ },
+ "heldout": {
+  "by_category": {
+   "aspect": {
+    "any_flag": 240,
+    "n": 240,
+    "recall": [
+     0.9917,
+     0.9701,
+     0.9977
+    ],
+    "retrieval_recall": [
+     0.9917,
+     0.9701,
+     0.9977
+    ],
+    "retrieved": 238,
+    "true_found": 238
+   },
+   "border_removal": {
+    "any_flag": 120,
+    "n": 120,
+    "recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieved": 120,
+    "true_found": 120
+   },
+   "crop_mild": {
+    "any_flag": 360,
+    "n": 360,
+    "recall": [
+     1.0,
+     0.9894,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9894,
+     1
+    ],
+    "retrieved": 360,
+    "true_found": 360
+   },
+   "crop_severe": {
+    "any_flag": 304,
+    "n": 360,
+    "recall": [
+     0.8167,
+     0.7734,
+     0.8532
+    ],
+    "retrieval_recall": [
+     0.8917,
+     0.8553,
+     0.9197
+    ],
+    "retrieved": 321,
+    "true_found": 294
+   },
+   "downsample": {
+    "any_flag": 359,
+    "n": 360,
+    "recall": [
+     0.9833,
+     0.9641,
+     0.9923
+    ],
+    "retrieval_recall": [
+     0.9944,
+     0.98,
+     0.9985
+    ],
+    "retrieved": 358,
+    "true_found": 354
+   },
+   "exact": {
+    "any_flag": 120,
+    "n": 120,
+    "recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieved": 120,
+    "true_found": 120
+   },
+   "jpeg": {
+    "any_flag": 480,
+    "n": 480,
+    "recall": [
+     0.9979,
+     0.9883,
+     0.9996
+    ],
+    "retrieval_recall": [
+     0.9979,
+     0.9883,
+     0.9996
+    ],
+    "retrieved": 479,
+    "true_found": 479
+   },
+   "padding": {
+    "any_flag": 480,
+    "n": 480,
+    "recall": [
+     1.0,
+     0.9921,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9921,
+     1
+    ],
+    "retrieved": 480,
+    "true_found": 480
+   },
+   "partial_overlap": {
+    "any_flag": 119,
+    "n": 120,
+    "recall": [
+     0.9667,
+     0.9174,
+     0.987
+    ],
+    "retrieval_recall": [
+     0.9917,
+     0.9543,
+     0.9985
+    ],
+    "retrieved": 119,
+    "true_found": 116
+   },
+   "photometric": {
+    "any_flag": 480,
+    "n": 480,
+    "recall": [
+     1.0,
+     0.9921,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9921,
+     1
+    ],
+    "retrieved": 480,
+    "true_found": 480
+   },
+   "reencode": {
+    "any_flag": 120,
+    "n": 120,
+    "recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.969,
+     1
+    ],
+    "retrieved": 120,
+    "true_found": 120
+   },
+   "rotation": {
+    "any_flag": 360,
+    "n": 360,
+    "recall": [
+     1.0,
+     0.9894,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9894,
+     1
+    ],
+    "retrieved": 360,
+    "true_found": 360
+   },
+   "screenshot": {
+    "any_flag": 119,
+    "n": 120,
+    "recall": [
+     0.9917,
+     0.9543,
+     0.9985
+    ],
+    "retrieval_recall": [
+     0.9917,
+     0.9543,
+     0.9985
+    ],
+    "retrieved": 119,
+    "true_found": 119
+   },
+   "upsample": {
+    "any_flag": 240,
+    "n": 240,
+    "recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieval_recall": [
+     1.0,
+     0.9842,
+     1
+    ],
+    "retrieved": 240,
+    "true_found": 240
+   }
+  },
+  "near_duplicate": {
+   "any_flag": 3781,
+   "n": 3840,
+   "recall": [
+    0.9792,
+    0.9741,
+    0.9832
+   ],
+   "retrieved": 3794,
+   "true_found": 3760
+  },
+  "negatives": {
+   "ambiguous": 69,
+   "distinct": 191,
+   "flag_rate": [
+    0.3633,
+    0.311,
+    0.4192
+   ],
+   "flagged": 109,
+   "n": 300,
+   "probable": 40
+  },
+  "negatives_by_source": {
+   "ChartQA": {
+    "ambiguous": 9,
+    "distinct": 13,
+    "flag_rate": [
+     0.675,
+     0.5202,
+     0.7992
+    ],
+    "flagged": 27,
+    "n": 40,
+    "probable": 18
+   },
+   "MMDocBench": {
+    "ambiguous": 3,
+    "distinct": 33,
+    "flag_rate": [
+     0.175,
+     0.0875,
+     0.3195
+    ],
+    "flagged": 7,
+    "n": 40,
+    "probable": 4
+   },
+   "SROIE": {
+    "ambiguous": 8,
+    "distinct": 25,
+    "flag_rate": [
+     0.375,
+     0.2422,
+     0.5297
+    ],
+    "flagged": 15,
+    "n": 40,
+    "probable": 7
+   },
+   "TAT-DQA": {
+    "distinct": 39,
+    "flag_rate": [
+     0.025,
+     0.0044,
+     0.1288
+    ],
+    "flagged": 1,
+    "n": 40,
+    "probable": 1
+   },
+   "VietFinTab": {
+    "ambiguous": 1,
+    "distinct": 34,
+    "flag_rate": [
+     0.15,
+     0.0706,
+     0.2907
+    ],
+    "flagged": 6,
+    "n": 40,
+    "probable": 5
+   },
+   "VietnameseTableVQA": {
+    "ambiguous": 1,
+    "distinct": 39,
+    "flag_rate": [
+     0.025,
+     0.0044,
+     0.1288
+    ],
+    "flagged": 1,
+    "n": 40
+   },
+   "synthetic_same_template": {
+    "ambiguous": 47,
+    "distinct": 8,
+    "flag_rate": [
+     0.8667,
+     0.7583,
+     0.9309
+    ],
+    "flagged": 52,
+    "n": 60,
+    "probable": 5
+   }
+  },
+  "thresholds": {
+   "confirmed_agree": 0.97,
+   "confirmed_max": 0,
+   "confirmed_p98": 14,
+   "min_agree": 0.6,
+   "min_agree_blocks": 15,
+   "min_blocks": 40,
+   "min_inliers": 12,
+   "probable_agree": 0.85
+  },
+  "version": "overlap-v2.1"
+ }
+}
