@@ -1,0 +1,92 @@
+{
+ "ChartQA": {
+  "basis": "GPL-3.0 on publisher repository; chart images belong to Statista, Pew, OWID, OECD",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "PI sign-off needed for the third-party charts",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "UNCLEAR"
+ },
+ "HistoricalNewspaperOCR": {
+  "basis": "CC BY-NC 4.0 and RIGHTS.md on the publisher's Hub card",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "third-party works in the newspapers are excluded from the grant",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "MMDocBench/CharXiv": {
+  "basis": "questions CC BY-SA 4.0, evaluation only; chart copyright stays with paper authors",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "UNCLEAR"
+ },
+ "MMDocBench/ChartQA": {
+  "basis": "CC BY-SA 4.0 compilation; upstream ChartQA as above",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "UNCLEAR"
+ },
+ "MMDocBench/WTQ": {
+  "basis": "WikiTableQuestions CC BY-SA 4.0",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "PERMITTED",
+  "note": "",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "SROIE": {
+  "basis": "only a third-party mirror states CC BY 4.0; owner (ICDAR RRC) terms not reached",
+  "derived_annotations": "UNRESOLVED",
+  "internal_research": "UNRESOLVED",
+  "note": "PI may accept the mirror claim; see subset variant",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "UNRESOLVED",
+  "redistribute_images": "UNCLEAR"
+ },
+ "TAT-DQA": {
+  "basis": "CC BY 4.0",
+  "derived_annotations": "PERMITTED",
+  "internal_research": "PERMITTED",
+  "note": "",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "ViFoodLabel": {
+  "basis": "CC BY-NC 4.0 on the Mendeley dataset page (v97x4ys84h/1)",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "non-commercial; packaging artwork and trademarks remain the brands'",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "VietFinTab": {
+  "basis": "publisher licence CC BY-NC 4.0 (P3.3 matrix)",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "non-commercial only; issuer report rights not assessed",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "VnOfficialScans": {
+  "basis": "publisher states public domain (IP Law art. 15) for official documents; the article was not checked",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "UNCLEAR"
+ }
+}
