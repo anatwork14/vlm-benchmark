@@ -70,9 +70,15 @@ def cmd_prepare(a) -> int:
         r = B.build([(n, root) for n, root, _ in ready], out, limit=a.limit)
         print("built", bid, r["documents"], r["tree_sha256"])
     (sub("canonical") / "LATEST").write_text(bid + "\n")
-    bad = [k for k, v in status.items() if v["state"] != "ACQUIRED"]
-    print("sources not acquired:", bad)
-    return 0 if not bad else 1
+    return source_outcome(status)
+
+
+def source_outcome(status: dict) -> int:
+    """Declared blocks are reported and skipped; an acquisition that should have worked and did not is a failure."""
+    for k, v in sorted(status.items()):
+        if v["state"] != "ACQUIRED":
+            print(f"source {k}: {v['state']} - {v.get('reason') or v.get('error') or v.get('rc')}")
+    return 1 if any(v["state"] not in ("ACQUIRED", "BLOCKED") for v in status.values()) else 0
 
 
 def set_aside_partial(out: Path) -> Path | None:

@@ -6,7 +6,10 @@ overlap_matrix.json, evidence.jsonl (per image and reference), internal_pairs.js
 Policy (PI decisions, P3.1):
 * references marked ``internal`` (the P1 pool) are provenance, never a hold;
 * L1 is a flag, L2 holds pending adjudication, L3/L4 quarantine (see evidence.py);
-* P1's own earlier rule (dHash<=6 against STARLIGHT/BIND) is carried forward as L2 for P1 images.
+* P1's own earlier rule (dHash<=6 against STARLIGHT/BIND) is carried forward as L2 for P1 images;
+* identifiers listed by a reference make the record L3; L2 suspects are adjudicated from identifiers only;
+* holds propagate through content-identity and source-document groups ONLY (PI decision, P3.2). Conservative
+  split groups still carry publisher-split/development restrictions, never quarantine.
 Exit code 2 = HOLD. Never grants clearance.
 """
 from __future__ import annotations
@@ -19,8 +22,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from . import evidence, exclusions, isolation as iso
-from .common import read_json, read_jsonl, sub, write_json, write_jsonl
+from . import evidence, exclusions, isolation as iso, lineage
+from .common import read_json, read_jsonl, sha256_bytes, sub, write_json, write_jsonl
 from .splits import assign_roles
 
 CONFIG = Path("data/p3/reference_inventories.json")
@@ -58,6 +61,12 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
     cands = load_candidates(docs, build)
     sealed = [str(root / s) for s in cfg["sealed_never_opened"]]
     covs, rows, per_doc = [], [], defaultdict(dict)
+    keys = {d["canonical_document_id"]: lineage.doc_key(d) for d in docs}
+    pixel_keys = defaultdict(set)
+    for d in docs:
+        if keys[d["canonical_document_id"]]:
+            pixel_keys[d["pixel_sha256"]].add(keys[d["canonical_document_id"]])
+    listed, ref_pixel = {}, {}
     for label, spec in cfg["references"].items():
         dirs = [root / d for d in spec["dirs"]]
         dirs = [d for d in dirs if not any(str(d).startswith(s) for s in sealed)]
@@ -69,13 +78,21 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
             entries += opaque["entries"]
             if ref["state"] in ("MISSING", "EMPTY") and any(opaque[k] for k in exclusions.HASH_KINDS):
                 ref["state"] = "PARTIAL"
+        ref_pixel.update({e["key"].rsplit("|", 2)[0]: e["pixel_sha256"] for e in ref["entries"] if "key" in e})
+        internal_ref = bool(spec.get("internal"))
+        ids = {"keys": {}, "files_read": 0, "files_skipped": []} if internal_ref else lineage.scan_identifiers(dirs)
+        listed[label] = ids["keys"]
         found = evidence.compare(cands, entries, workers=workers)
+        for i, d in enumerate(docs):
+            if keys[d["canonical_document_id"]] in ids["keys"]:
+                r = found.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": [], "suspects": []})
+                r["level"], r["signals"]["source_lineage"] = max(r["level"], 3), 1
         if opaque:
             for i, d in enumerate(docs):
                 ids = {"source_id_sha256": (d["original_source_id"], d["upstream_source_id"]),
                        "family_id_sha256": (d["document_family_id"],)}
                 if any(exclusions.hid(v) in opaque[k] for k, vs in ids.items() for v in vs):
-                    r = found.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": []})
+                    r = found.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": [], "suspects": []})
                     r["level"], r["signals"]["opaque_identifier"] = max(r["level"], 3), 1
         counts = Counter()
         for i, r in sorted(found.items()):
@@ -90,6 +107,12 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
             rows.append({"canonical_document_id": cid, "reference_label": label, **r})
         covs.append({"label": label, "state": ref["state"], "internal": bool(spec.get("internal")),
                      "reference_images": len(ref["entries"]), "opaque_entries": len(entries) - len(ref["entries"]),
+                     "reference_tree_sha256": sha256_bytes("\n".join(sorted(e["file_sha256"] for e in ref["entries"])).encode()),
+                     "included_dirs": [str(d.relative_to(root)) for d in dirs if d.is_dir()],
+                     "identifier_files_read": ids["files_read"], "identifier_files_skipped": len(ids["files_skipped"]),
+                     "identifiers_listed": len(ids["keys"]),
+                     "inventory_manifest": read_json(exclusion_dir / f"{label}.manifest.json")
+                     if (exclusion_dir / f"{label}.manifest.json").exists() else None,
                      "candidates_checked": len(docs) if entries or opaque else 0, "candidates_total": len(docs),
                      "skipped_sealed": ref.get("skipped_sealed", []), "authorization_basis": spec["basis"],
                      "by_level": {f"L{k}": v for k, v in sorted(counts.items())},
@@ -99,37 +122,62 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
     axes = iso.status_axes([c for c in covs if not c["internal"]],
                            tuple(r for r in cfg["required_references"] if r not in internal),
                            {"unresolved": pair_stats.get("unresolved_relationship", 0)})
+    # --- adjudication (identifiers only), then human verdicts, which take priority ---
+    identity = lineage.reference_identity(pixel_keys, ref_pixel)
+    by_cid = {d["canonical_document_id"]: d for d in docs}
+    p1_ids = {cid for cid, v in per_doc.items() for lab, r in v.items() if lab in internal and r["level"] == 4}
+    ledger, final = [], {}
+    for cid, by_ref in sorted(per_doc.items()):
+        for label, r in sorted(by_ref.items()):
+            if label in internal:
+                continue
+            prior = cid in p1_ids and label in P1_HOLD_REFS and r["min_dhash"] <= P1_HOLD_DHASH
+            lvl, entry = r["level"], None
+            if lvl == 2 or (prior and lvl < 2):
+                auto = lineage.adjudicate(by_cid[cid], r.get("suspects", []), identity, listed[label].get(keys[cid]))
+                human = verdicts.get((cid, label))
+                verdict = human or auto["verdict"]
+                lvl = 1 if verdict == "distinct" else 3 if verdict in ("derived", "same_source") else 2
+                entry = {"canonical_document_id": cid, "source": by_cid[cid]["source_dataset"], "reference_label": label,
+                         "origin": "P1_prior_rule" if r["level"] < 2 else "own_evidence", "signals": r["signals"],
+                         "suspects": r.get("suspects", [])[:20], "n_suspects": len(r.get("suspects", [])),
+                         "automatic": auto, "human_verdict": human, "final_level": f"L{lvl}"}
+                ledger.append(entry)
+            elif lvl == 3:
+                ledger.append({"canonical_document_id": cid, "source": by_cid[cid]["source_dataset"], "reference_label": label,
+                               "origin": "source_lineage", "signals": r["signals"], "final_level": "L3",
+                               "automatic": {"verdict": "same_source", "basis": "identifier_listed_in_reference",
+                                             "evidence": listed[label].get(keys[cid])}})
+            final.setdefault(cid, {})[label] = lvl
+    groups_l = lineage.lineage_groups(docs, [tuple(p["pair"].split("|")) for p in pairs if p["relation"] == "derived_duplicate"])
     level, holds, p1, exact_ids, pending_ids = {}, defaultdict(set), {}, set(), set()
     for cid, by_ref in per_doc.items():
         for label, r in by_ref.items():
             if label in internal:
                 p1[cid] = {"reference_label": label, "level": f"L{r['level']}", "examples": r["examples"]}
-                continue
-            level[cid] = max(level.get(cid, 0), r["level"])
-            if r["level"] >= 2:
-                holds[groups["conservative"][cid]].add(f"{label}:L{r['level']}")
-                (exact_ids if r["level"] == 4 else pending_ids).add(cid)
-    for cid, info in p1.items():  # P1's earlier hold rule, never relaxed by the new levels
-        if info["level"] == "L4":
-            for label in P1_HOLD_REFS:
-                r = per_doc[cid].get(label)
-                if r and r["min_dhash"] <= P1_HOLD_DHASH and verdicts.get((cid, label)) != "distinct":
-                    holds[groups["conservative"][cid]].add(f"{label}:L2:P1_prior_rule")
-                    level[cid] = max(level.get(cid, 0), 2)
+    for cid, by_ref in final.items():
+        for label, lvl in by_ref.items():
+            level[cid] = max(level.get(cid, 0), lvl)
+            if lvl >= 2:
+                holds[groups_l["lineage"][cid]].add(f"{label}:L{lvl}")
+                (exact_ids if lvl == 4 else pending_ids).add(cid)
     overlay = {}
     for d in docs:
         cid = d["canonical_document_id"]
-        g = groups["conservative"][cid]
-        tags = holds.get(g, set())
+        tags = holds.get(groups_l["lineage"][cid], set())
         status = "unresolved"
         if tags:
-            status = "quarantined" if any(":L3" in t or ":L4" in t for t in tags) else "cross_project_hold"
-        overlay[cid] = {"lineage_status": status, "split_group_id": g, "confirmed_group_id": groups["confirmed"][cid],
-                        "evidence_level": f"L{level.get(cid, 0)}", "hold_reasons": sorted(tags), "p1_overlap": p1.get(cid)}
-    tmp = [dict(d, lineage_status=overlay[d["canonical_document_id"]]["lineage_status"]) for d in docs]
-    roles = assign_roles(tmp, groups["conservative"], source_policy)
-    for cid, r in roles.items():
-        overlay[cid]["role"] = r
+            status = "quarantined" if any(t.endswith((":L3", ":L4")) for t in tags) else "cross_project_hold"
+        overlay[cid] = {"lineage_status": status, "split_group_id": groups["conservative"][cid],
+                        "confirmed_group_id": groups["confirmed"][cid], "content_group_id": groups_l["content"][cid],
+                        "lineage_group_id": groups_l["lineage"][cid], "evidence_level": f"L{level.get(cid, 0)}",
+                        "hold_reasons": sorted(tags), "p1_overlap": p1.get(cid)}
+    # development restrictions follow conservative groups; quarantine follows lineage groups only
+    roles = assign_roles(docs, groups["conservative"], source_policy)
+    for cid, o in overlay.items():
+        o["role"] = "quarantine" if o["lineage_status"] != "unresolved" else roles[cid]
+    roles = {cid: o["role"] for cid, o in overlay.items()}
+    write_jsonl(out / "adjudication_ledger.jsonl", ledger)
     report = {"state": "BLOCKED_PENDING_LINEAGE_REVIEW", "cleared_for_transfer_or_confirmation": 0,
               "build": build.name, "documents": len(docs), "status_axes": axes,
               "internal_pair_relations": dict(pair_stats), "unlinked_hash_matches": dict(unlinked),
@@ -140,7 +188,10 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
               "role_counts": dict(Counter(roles.values())),
               "lineage_counts": dict(Counter(v["lineage_status"] for v in overlay.values())),
               "distinct_conservative_groups": len(set(groups["conservative"].values())),
-              "distinct_confirmed_groups": len(set(groups["confirmed"].values()))}
+              "distinct_confirmed_groups": len(set(groups["confirmed"].values())),
+              "distinct_content_groups": len(set(groups_l["content"].values())),
+              "distinct_lineage_groups": len(set(groups_l["lineage"].values())),
+              "adjudication": dict(Counter(f"{e['origin']}|{e['automatic']['verdict']}" for e in ledger))}
     write_json(out / "isolation_report.json", report)
     write_json(out / "lineage_overlay.json", overlay)
     write_json(out / "overlap_matrix.json", {"matrix": covs})

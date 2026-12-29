@@ -113,7 +113,9 @@ def compare(cands: Candidates, entries: list[dict], *, workers: int = 6) -> dict
 def _fold(out: dict, results) -> None:
     for name, rows in results:
         for i, level, sig, dd in rows:
-            r = out.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": []})
+            r = out.setdefault(i, {"level": 0, "signals": {}, "min_dhash": 64, "examples": [], "suspects": []})
+            if (level >= 2 or dd <= 6) and name not in r["suspects"]:  # every image an adjudicator must clear
+                r["suspects"].append(name)
             r["signals"][sig] = r["signals"].get(sig, 0) + 1
             r["min_dhash"] = min(r["min_dhash"], dd)
             if level > r["level"]:

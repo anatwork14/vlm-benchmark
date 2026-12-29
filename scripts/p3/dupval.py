@@ -22,7 +22,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
-from . import evidence, isolation as iso
+from . import evidence, geomatch, isolation as iso
 from .common import hamming_hex, image_fingerprint, read_jsonl, sha256_bytes, sub, write_json
 
 
@@ -72,6 +72,11 @@ TRANSFORMS = {
 }
 
 
+@lru_cache(maxsize=8)
+def _geo(raw: bytes) -> dict:
+    return geomatch.features(raw)
+
+
 @lru_cache(maxsize=4)  # a base image serves as reference for every transform
 def entry(raw: bytes) -> dict:
     return dict(image_fingerprint(raw), windows=iso.window_dhashes(raw), name="ref")
@@ -89,7 +94,9 @@ def decide(cand_raw: bytes, ref_raw: bytes) -> dict:
     level = max((r[1] for r in rows), default=0)
     s = iso.hash_signal(fp, ref)
     internal = fp["pixel_sha256"] == ref["pixel_sha256"] or (s["hits"] >= 2 and bool(evidence.block_diff(t, rt)[0] < iso.BLOCK_T))
-    return {"level": level, "flag": level >= 1, "hold": level >= 2, "internal_link": internal}
+    geo = geomatch.verify(_geo(cand_raw), _geo(ref_raw)) is not None
+    return {"level": level, "flag": level >= 1, "hold": level >= 2, "internal_link": internal,
+            "geometric": geo, "hold_or_geometric": level >= 2 or geo}
 
 
 def wilson(k: int, n: int, z: float = 1.96):
@@ -148,9 +155,9 @@ def build_pairs(build: Path, per_source: int = 30, seed: int = 3):
                 rgb = im.convert("RGB")
                 for name, fn in TRANSFORMS.items():
                     derived = base if fn is None else fn(rgb)
-                    yield split, True, name, derived, base
+                    yield split, True, name, derived, base, d["document_family_id"]
                     if name.startswith(("crop", "pad")):  # the reference may be the derived one
-                        yield split, True, name + "_reversed", base, derived
+                        yield split, True, name + "_reversed", base, derived, d["document_family_id"]
             pool = by_key[d.get("diversity_key")] if len(by_key[d.get("diversity_key")]) > 1 else ds
             others = [o for o in pool if o["original_source_id"] != d["original_source_id"]
                       and o["pixel_sha256"] != d["pixel_sha256"] and half(o["document_family_id"]) == split]
@@ -159,15 +166,35 @@ def build_pairs(build: Path, per_source: int = 30, seed: int = 3):
             dist = lambda o: hamming_hex(o["perceptual_hashes"]["dhash"], d["perceptual_hashes"]["dhash"])
             same_family = [o for o in others if o["document_family_id"] == d["document_family_id"]]
             if same_family:
-                yield split, False, f"{src}:same_document_other_page", raw(min(same_family, key=dist)), base
+                yield split, False, f"{src}:same_document_other_page", raw(min(same_family, key=dist)), base, d["document_family_id"]
             other_family = [o for o in others if o["document_family_id"] != d["document_family_id"]]
             if other_family:
-                yield split, False, f"{src}:nearest_lookalike", raw(min(other_family, key=dist)), base
+                yield split, False, f"{src}:nearest_lookalike", raw(min(other_family, key=dist)), base, d["document_family_id"]
     for kind in range(120):
         split = half(f"synth-{kind}")
         base = synth_template(kind, 0, "none")
         for change in ("one", "all"):
-            yield split, False, f"synthetic:same_template_{change}_value", synth_template(kind, kind + 1000, change), base
+            yield split, False, f"synthetic:same_template_{change}_value", synth_template(kind, kind + 1000, change), base, f"synth-{kind}"
+
+
+OPS = ("flag", "hold", "internal_link", "geometric", "hold_or_geometric")
+
+
+def cluster_interval(rows: list[tuple], op: str, num, den, draws: int = 1000) -> list | None:
+    """95% interval resampling whole document families (pairs from one family are not independent)."""
+    agg: dict = defaultdict(lambda: [0, 0])
+    for r in rows:
+        k = (r[1], r[3][op])
+        a = agg[r[4]]
+        a[0] += num(*k)
+        a[1] += den(*k)
+    arr = np.array([agg[f] for f in sorted(agg)], dtype=float)
+    if not len(arr) or not arr[:, 1].sum():
+        return None
+    idx = np.random.default_rng(0).integers(0, len(arr), (draws, len(arr)))
+    t = arr[idx].sum(axis=1)
+    vals = t[:, 0][t[:, 1] > 0] / t[t[:, 1] > 0, 1]
+    return [round(float(np.quantile(vals, 0.025)), 4), round(float(np.quantile(vals, 0.975)), 4)]
 
 
 def summarize(results: list[tuple]) -> dict:
@@ -175,17 +202,22 @@ def summarize(results: list[tuple]) -> dict:
     for split in ("calibration", "held_out"):
         rows = [r for r in results if r[0] == split]
         rep = {"pairs": len(rows), "positives": sum(r[1] for r in rows), "operating_points": {}}
-        for op in ("flag", "hold", "internal_link"):
+        rep["families"] = len({r[4] for r in rows})
+        for op in OPS:
             c = Counter((r[1], r[3][op]) for r in rows)
             tp, fn, fp, tn = c[(True, True)], c[(True, False)], c[(False, True)], c[(False, False)]
             rep["operating_points"][op] = {"confusion": {"tp": tp, "fn": fn, "fp": fp, "tn": tn},
                                            "precision": wilson(tp, tp + fp), "recall": wilson(tp, tp + fn),
-                                           "false_positive_rate": wilson(fp, fp + tn), "false_negative_rate": wilson(fn, tp + fn)}
+                                           "false_positive_rate": wilson(fp, fp + tn), "false_negative_rate": wilson(fn, tp + fn),
+                                           "family_cluster_95": {
+                                               "precision": cluster_interval(rows, op, lambda y, h: y and h, lambda y, h: h),
+                                               "recall": cluster_interval(rows, op, lambda y, h: y and h, lambda y, h: y),
+                                               "false_positive_rate": cluster_interval(rows, op, lambda y, h: h and not y, lambda y, h: not y)}}
         cats = defaultdict(list)
         for r in rows:
             cats[(r[1], r[2])].append(r[3])
         rep["per_category"] = {name: {"positive": pos, "n": len(v),
-                                      **{op: wilson(sum(x[op] for x in v), len(v)) for op in ("flag", "hold", "internal_link")}}
+                                      **{op: wilson(sum(x[op] for x in v), len(v)) for op in OPS}}
                                for (pos, name), v in sorted(cats.items())}
         rep["unresolved_rate_L2"] = {"positives": wilson(sum(r[3]["level"] == 2 for r in rows if r[1]), rep["positives"]),
                                      "negatives": wilson(sum(r[3]["level"] == 2 for r in rows if not r[1]), len(rows) - rep["positives"])}
@@ -194,8 +226,8 @@ def summarize(results: list[tuple]) -> dict:
 
 
 def _run(item):
-    split, pos, name, cand, ref = item
-    return split, pos, name, decide(cand, ref)
+    split, pos, name, cand, ref, family = item
+    return split, pos, name, decide(cand, ref), family
 
 
 def main(argv=None):
@@ -211,7 +243,7 @@ def main(argv=None):
     for op, v in h["operating_points"].items():
         print(op, v)
     for k, v in h["per_category"].items():
-        print(f"{k:48} n={v['n']:4} flag={v['flag'][0]:.2f} hold={v['hold'][0]:.2f} internal={v['internal_link'][0]:.2f}")
+        print(f"{k:48} n={v['n']:4} " + " ".join(f"{op}={v[op][0]:.2f}" for op in OPS))
     print("unresolved", h["unresolved_rate_L2"])
     return 0
 

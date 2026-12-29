@@ -115,7 +115,8 @@ def validate_build(build: Path, *, require_isolation: bool = True, check_pixels:
     for d in docs:
         if "document_family_id" in d:
             fam_roles[d["document_family_id"]].add((d.get("role", "evaluation_candidate"), d.get("original_split")))
-            grp_roles[d.get("split_group_id")].add(d.get("role", "evaluation_candidate"))
+            if d.get("role") != "quarantine":  # quarantine follows source lineage, not split groups
+                grp_roles[d.get("split_group_id")].add(d.get("role", "evaluation_candidate"))
     upstream = 0
     for f, v in fam_roles.items():
         roles, splits = {r for r, _ in v}, {s for _, s in v}

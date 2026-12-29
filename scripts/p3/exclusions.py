@@ -1,6 +1,8 @@
 """Opaque exclusion inventories: exporter (run by a project OWNER on their own data) and loader.
 
-The export holds hashes only: no paths, file names, identifiers or pixels.
+The export holds hashes only: no paths, file names, identifiers or pixels. A sidecar ``<out>.manifest.json``
+records the reference revision and the populations the owner included and left out (free text written by the
+owner; keep names of sealed items out of it).
 
     python -m scripts.p3.exclusions export --project SCOPE --images DIR [--images DIR2] \
         [--source-ids ids.txt] [--family-ids families.txt] --out SCOPE.jsonl
@@ -13,7 +15,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .common import read_jsonl, sha256_bytes, nfc, write_jsonl
+from .common import read_jsonl, sha256_bytes, nfc, write_json, write_jsonl
 from .isolation import IMG_EXT, fingerprint_file
 
 HASH_KINDS = ("file_sha256", "pixel_sha256", "source_id_sha256", "family_id_sha256", "fingerprint")
@@ -36,6 +38,12 @@ def export(images: list[Path], source_ids: Path | None = None, family_ids: Path 
         if f:
             rows |= {(kind, hid(x)) for x in Path(f).read_text(encoding="utf8").splitlines() if x.strip()}
     return [{"kind": k, "value": v} for k, v in sorted(rows)]
+
+
+def manifest(rows: list[dict], project: str, revision: str, included: list[str], excluded: list[str]) -> dict:
+    return {"project": project, "reference_revision": revision, "included_populations": included,
+            "excluded_populations": excluded, "owner_declares_complete": not excluded,
+            "rows_by_kind": {k: sum(r["kind"] == k for r in rows) for k in HASH_KINDS}}
 
 
 def load(path: Path) -> dict:
@@ -63,9 +71,14 @@ def main(argv=None):
     ap.add_argument("--source-ids", type=Path)
     ap.add_argument("--family-ids", type=Path)
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--revision", required=True, help="commit, release or date of the reference data")
+    ap.add_argument("--included", action="append", required=True, help="population covered (repeatable)")
+    ap.add_argument("--excluded", action="append", default=[], help="population NOT covered (repeatable)")
     a = ap.parse_args(argv)
     rows = export(a.images, a.source_ids, a.family_ids)
     write_jsonl(a.out, rows, exist_ok=False)
+    write_json(a.out.with_suffix(".manifest.json"),
+               manifest(rows, a.project, a.revision, a.included, a.excluded), exist_ok=False)
     print(a.project, len(rows), "opaque rows ->", a.out)
     return 0
 
