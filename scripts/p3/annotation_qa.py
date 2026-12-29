@@ -14,6 +14,9 @@ from pathlib import Path
 from .common import read_json, read_jsonl, sub, write_json
 
 TOL = 2  # pixels
+# Gold known to be wrong for a whole (source, task): never eligible, whatever the per-item checks say.
+UNUSABLE = {("SROIE", "ocr"): "HF mirror jsdnrs/ICDAR2019-SROIE: OCR lines cut at the first comma (no comma in any of the "
+                              "987 documents); re-acquire from the owner release"}
 MOJIBAKE = re.compile("\ufffd|Ã[\x80-\xbf]|á»|áº|Ä‘")
 
 

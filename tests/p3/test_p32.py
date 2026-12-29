@@ -104,3 +104,10 @@ def test_overlap_v2_finds_altered_copies_and_not_another_page(tmp_path):
         status, hits = overlap.decide(index.screen(copy), overlap.load_thresholds())
         assert status in ("confirmed", "probable", "ambiguous") and hits[0]["index"] == 0
     assert overlap.decide(index.screen(_page(9)), overlap.load_thresholds())[0] == "distinct"
+
+
+def test_unusable_source_task_never_reaches_the_pilot():
+    from scripts.p3 import pilot
+    tasks = {"ocr": {"ocr_regions": 1}, "kie": {"kie_fields": 1, "names": ["total"]}}
+    doc = {"canonical_document_id": "x", "source_dataset": "SROIE"}
+    assert set(pilot.drop_failed(doc, tasks, {"ocr": {}, "kie": {}, "vqa": {}})) == {"kie"}

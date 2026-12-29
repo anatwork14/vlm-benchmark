@@ -72,6 +72,9 @@ def eligibility(doc: dict, o: dict, ann: dict) -> dict:
 def drop_failed(doc: dict, tasks: dict, ann: dict) -> dict:
     """Remove items failing a hard annotation contract check (see annotation_qa)."""
     cid, out = doc["canonical_document_id"], dict(tasks)
+    for source, task in Q.UNUSABLE:
+        if doc.get("source_dataset") == source:
+            out.pop(task, None)
     if "ocr" in out and any(Q.hard(Q.ocr_errors(r, doc)) for r in ann["ocr"].get(cid, []) if r.get("regions")):
         del out["ocr"]
     if "kie" in out and any(Q.hard(Q.field_errors(f, doc)) for r in ann["kie"].get(cid, []) for f in r.get("fields", [])):
