@@ -1,0 +1,73 @@
+{
+  "campaign": "P2.8_CONT5_FINAL_VALIDATION",
+  "models": {
+    "qwen3.5-0.8b": {
+      "revision": "2fc06364",
+      "heldout_n": 76,
+      "mean_total_tokens": 324.1,
+      "mean_target_tokens": 15.2,
+      "target_token_frac": 0.0469,
+      "mean_margin_clean": 16.8319,
+      "mean_margin_corrupt": -8.3901,
+      "mean_margin_target_patch": 15.0652,
+      "mean_margin_reverse_patch": -8.1482,
+      "target_recovery_mean": 0.9233,
+      "target_recovery_median": 0.9821,
+      "random_recovery_mean": 0.0003,
+      "nontarget_recovery_mean": 0.0094,
+      "sign_switch_count": 76,
+      "sign_switch_rate": 1.0
+    },
+    "qwen3.5-2b": {
+      "revision": "15852e8c",
+      "heldout_n": 76,
+      "mean_total_tokens": 324.1,
+      "mean_target_tokens": 15.2,
+      "target_token_frac": 0.0469,
+      "mean_margin_clean": 18.7867,
+      "mean_margin_corrupt": -10.0476,
+      "mean_margin_target_patch": 11.2678,
+      "mean_margin_reverse_patch": -8.4762,
+      "target_recovery_mean": 0.7389,
+      "target_recovery_median": 0.7592,
+      "random_recovery_mean": 0.0051,
+      "nontarget_recovery_mean": 0.053,
+      "sign_switch_count": 74,
+      "sign_switch_rate": 0.9737
+    },
+    "qwen3.5-4b": {
+      "revision": "851bf6e8",
+      "heldout_n": 76,
+      "mean_total_tokens": 324.1,
+      "mean_target_tokens": 15.2,
+      "target_token_frac": 0.0469,
+      "mean_margin_clean": 18.5375,
+      "mean_margin_corrupt": -8.7826,
+      "mean_margin_target_patch": 13.8182,
+      "mean_margin_reverse_patch": -8.4655,
+      "target_recovery_mean": 0.8195,
+      "target_recovery_median": 0.9285,
+      "random_recovery_mean": 0.0001,
+      "nontarget_recovery_mean": 0.0122,
+      "sign_switch_count": 76,
+      "sign_switch_rate": 1.0
+    },
+    "qwen3.5-9b": {
+      "revision": "c2022362",
+      "heldout_n": 76,
+      "mean_total_tokens": 324.1,
+      "mean_target_tokens": 15.2,
+      "target_token_frac": 0.0469,
+      "mean_margin_clean": 19.2022,
+      "mean_margin_corrupt": -10.4841,
+      "mean_margin_target_patch": 13.2063,
+      "mean_margin_reverse_patch": -9.8485,
+      "target_recovery_mean": 0.795,
+      "target_recovery_median": 0.801,
+      "random_recovery_mean": 0.0028,
+      "nontarget_recovery_mean": 0.0213,
+      "sign_switch_count": 76,
+      "sign_switch_rate": 1.0
+    }
+  }
+}
