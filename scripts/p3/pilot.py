@@ -143,14 +143,32 @@ def _query(path: str):
         return None  # unreadable image: treated as unscreened, never as clear
 
 
-def screen(paths: list[str], workers: int = 4) -> tuple[list, int]:
+def positive_control(index, probes: int = 40) -> dict:
+    """Altered copies of indexed reference images must be found again, or an empty screen means nothing."""
+    from PIL import Image, ImageOps
+    step = max(1, len(index.paths) // probes)
+    found = Counter()
+    chosen = index.paths[::step][:probes]
+    for p in chosen:
+        with Image.open(p) as f:
+            im = f.convert("RGB")
+        w, h = im.size
+        crop = im.crop((int(w * .1), int(h * .1), int(w * .9), int(h * .9)))
+        for name, alt in (("crop_64pct", crop), ("padded_15pct", ImageOps.expand(im, int(max(w, h) * .15), fill="white"))):
+            found[name] += any(x["reference"] == p for x in index.query(alt))
+    return {"probes_each": len(chosen), "found": dict(found)}
+
+
+def screen(paths: list[str], workers: int = 4) -> tuple[list, int, dict]:
     global _INDEX
     from . import geomatch
     refs, labels = reference_images()
     _INDEX = geomatch.Index(refs)
     with get_context("fork").Pool(workers) as pool:
         hits = list(pool.imap(_query, paths, chunksize=4))
-    return [None if h is None else [dict(x, reference_label=labels[x["reference"]]) for x in h] for h in hits], len(_INDEX.paths)
+    control = positive_control(_INDEX)
+    return ([None if h is None else [dict(x, reference_label=labels[x["reference"]]) for x in h] for h in hits],
+            len(_INDEX.paths), control)
 
 
 def build_pilot(build: Path, iso: Path, out: Path, *, do_screen: bool = True) -> dict:
@@ -164,9 +182,9 @@ def build_pilot(build: Path, iso: Path, out: Path, *, do_screen: bool = True) ->
     eligible = [d for d in docs if d["canonical_document_id"] in elig]
     wide = {s: int(n * (1 + RESERVE) * POOL) for s, n in QUOTA.items()}
     pool = pick(eligible, overlay, wide)
-    suspects, refs_indexed = {}, 0
+    suspects, refs_indexed, control = {}, 0, None
     if do_screen:
-        hits, refs_indexed = screen([str(build / d["image_path"]) for d in pool])
+        hits, refs_indexed, control = screen([str(build / d["image_path"]) for d in pool])
         suspects = {d["canonical_document_id"]: h for d, h in zip(pool, hits) if h is None or h}
     clean = [d for d in pool if d["canonical_document_id"] not in suspects]
     selected = pick(clean, overlay, QUOTA)
@@ -242,6 +260,7 @@ def build_pilot(build: Path, iso: Path, out: Path, *, do_screen: bool = True) ->
                "largest_source_share": share(lambda m: m["source"]),
                "largest_template_or_issuer_count": share(lambda m: bykey[m["canonical_document_id"]])[1],
                "screened_pool": len(pool), "geometric_suspects_excluded": len(suspects), "reference_images_indexed": refs_indexed,
+               "screen_positive_control": control,
                "screened": do_screen, "requests": len(reqs), "request_errors": errors[:20], "human_verified_annotations": 0}
     write_json(out / "summary.json", summary)
     return summary

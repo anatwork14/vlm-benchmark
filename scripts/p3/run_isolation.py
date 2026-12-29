@@ -8,8 +8,9 @@ Policy (PI decisions, P3.1):
 * L1 is a flag, L2 holds pending adjudication, L3/L4 quarantine (see evidence.py);
 * P1's own earlier rule (dHash<=6 against STARLIGHT/BIND) is carried forward as L2 for P1 images;
 * identifiers listed by a reference make the record L3; L2 suspects are adjudicated from identifiers only;
-* holds propagate through content-identity and source-document groups ONLY (PI decision, P3.2). Conservative
-  split groups still carry publisher-split/development restrictions, never quarantine.
+* CONFIRMED exclusions (L3/L4) propagate through source-document lineage (PI decision, P3.2). An unconfirmed
+  L2 suspicion holds only the image and its identical copies. Conservative split groups still carry
+  publisher-split/development restrictions, never quarantine.
 Exit code 2 = HOLD. Never grants clearance.
 """
 from __future__ import annotations
@@ -144,10 +145,13 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
                          "automatic": auto, "human_verdict": human, "final_level": f"L{lvl}"}
                 ledger.append(entry)
             elif lvl == 3:
+                named = listed[label].get(keys[cid])
                 ledger.append({"canonical_document_id": cid, "source": by_cid[cid]["source_dataset"], "reference_label": label,
-                               "origin": "source_lineage", "signals": r["signals"], "final_level": "L3",
-                               "automatic": {"verdict": "same_source", "basis": "identifier_listed_in_reference",
-                                             "evidence": listed[label].get(keys[cid])}})
+                               "origin": "source_lineage" if named else "human_or_opaque_identifier", "signals": r["signals"],
+                               "final_level": "L3", "human_verdict": verdicts.get((cid, label)),
+                               "automatic": {"verdict": "same_source" if named else "not_applied",
+                                             "basis": "identifier_listed_in_reference" if named else "human_or_opaque_identifier",
+                                             "evidence": named}})
             final.setdefault(cid, {})[label] = lvl
     groups_l = lineage.lineage_groups(docs, [tuple(p["pair"].split("|")) for p in pairs if p["relation"] == "derived_duplicate"])
     level, holds, p1, exact_ids, pending_ids = {}, defaultdict(set), {}, set(), set()
@@ -159,12 +163,13 @@ def run(build: Path, *, config: Path = CONFIG, out: Path | None = None, exclusio
         for label, lvl in by_ref.items():
             level[cid] = max(level.get(cid, 0), lvl)
             if lvl >= 2:
-                holds[groups_l["lineage"][cid]].add(f"{label}:L{lvl}")
+                scope = "lineage" if lvl >= 3 else "content"
+                holds[groups_l[scope][cid]].add(f"{label}:L{lvl}")
                 (exact_ids if lvl == 4 else pending_ids).add(cid)
     overlay = {}
     for d in docs:
         cid = d["canonical_document_id"]
-        tags = holds.get(groups_l["lineage"][cid], set())
+        tags = holds.get(groups_l["lineage"][cid], set()) | holds.get(groups_l["content"][cid], set())
         status = "unresolved"
         if tags:
             status = "quarantined" if any(t.endswith((":L3", ":L4")) for t in tags) else "cross_project_hold"

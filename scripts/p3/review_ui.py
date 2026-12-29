@@ -78,6 +78,21 @@ $('imp').onchange=async e=>{const o=JSON.parse(await e.target.files[0].text());d
 flt();</script>"""
 
 
+def apply_ledger(external: dict, ledger: list[dict]) -> None:
+    """Show the adjudication outcome: unresolved suspects stay L2 with up to six reference images; resolved
+    ones take their final level so they leave the queue."""
+    for e in ledger:
+        rows = external.setdefault(e["canonical_document_id"], [])
+        row = next((r for r in rows if r["label"] == e["reference_label"]), None)
+        if row is None:
+            row = {"label": e["reference_label"], "signals": e["signals"], "examples": []}
+            rows.append(row)
+        row["level"] = int(e["final_level"][1])
+        if row["level"] == 2:
+            row["examples"] = [{"reference": n, "signal": e["origin"],
+                                "uri": Path(n).as_uri() if n.startswith("/") else None} for n in e.get("suspects", [])[:6]]
+
+
 def queues(docs: list[dict], qa: dict, quarantined: list[dict], external: dict) -> dict:
     """Prioritized review queues (document ids, most urgent first)."""
     role = {d["canonical_document_id"]: d.get("role") for d in docs}
@@ -130,6 +145,9 @@ def generate(build: Path, out: Path, pairs_limit: int = 20, iso_dir: Path | None
             ex = [dict(m, uri=Path(m["reference"]).as_uri() if m["reference"].startswith("/") else None) for m in r["examples"]]
             external.setdefault(r["canonical_document_id"], []).append(
                 {"label": r["reference_label"], "level": r["level"], "signals": r["signals"], "examples": ex})
+    ledger = iso_dir / "adjudication_ledger.jsonl"
+    if ledger.exists():
+        apply_ledger(external, read_jsonl(ledger))
     quarantined = read_jsonl(build / "annotations/quarantined.jsonl")
     bad_by = {}
     for b in quarantined:
