@@ -1,0 +1,20 @@
+{
+ "HierText": {
+  "basis": "annotations CC BY-SA 4.0 (LICENSE file of the publisher repository, revision 70b6620b); images from Open Images, listed there as CC BY 2.0",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "PERMITTED",
+  "note": "Open Images does not warrant the per-image licence; attribution per image before any image redistribution",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "CONDITIONAL"
+ },
+ "VRDU-AdBuy": {
+  "basis": "CC BY 4.0 stated in the publisher's announcement (research.google blog, 'Advances in document understanding'); the dataset repository carries no LICENSE file",
+  "derived_annotations": "CONDITIONAL",
+  "internal_research": "CONDITIONAL",
+  "note": "PI to confirm that the publisher's blog statement is enough; the forms are public FCC filings written by third parties. Reported separately so it can be removed",
+  "publish_manifest_ids_hashes": "PERMITTED (our judgement: ids and hashes copy no content)",
+  "redistribute_annotations": "CONDITIONAL",
+  "redistribute_images": "UNCLEAR"
+ }
+}
