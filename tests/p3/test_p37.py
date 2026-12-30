@@ -139,3 +139,16 @@ def test_linked_images_count_once_and_the_base_document_wins():
     rows = [{"canonical_document_id": d} for d in ("a", "b", "c", "d")]
     got = p37_qualify.one_per_image(rows, [{"a": "a", "b": "b"}, {"a": "b", "b": "c"}], fixed={"c"})
     assert [r["canonical_document_id"] for r in got] == ["c", "d"]
+
+
+def test_review_queue_lists_a_redacted_image_once_and_never_fills_a_verdict():
+    from scripts.p3 import p37_review_queue as rq
+    def r(i, d, task, prov):
+        return {"instance_id": i, "canonical_document_id": d, "task": task, "annotation_provenance": prov,
+                "document_family_id": "f" + d}
+    rows = [r("1", "form", "kie", "publisher_human_ai_redacted"), r("2", "chart", "vqa_answer_only", "source_native_ai_redacted"),
+            r("3", "chart", "vqa_grounded", "source_native_ai_redacted"), r("4", "t", "ocr", "ai_corrected"),
+            r("5", "u", "ocr", "publisher_human"), r("6", "v", "ocr", "ai_corrected")]
+    q = rq.build(rows, {"5"}, {"v"}, [], {d: d for d in ("form", "chart", "t", "u", "v")})
+    assert [(x["tier"], x["instance_ids"]) for x in q] == [(1, ["1"]), (2, ["2", "3"]), (3, ["5"]), (3, ["4"]), (4, [])]
+    assert all(x["human_verdict"] is None and x["reviewer"] is None for x in q)
