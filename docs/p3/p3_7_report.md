@@ -1,5 +1,8 @@
 # P3.7: source recovery, diversity and external qualification
 
+**Superseded in part by the [closeout](p3_7_closeout.md)** (ORBIT inventory, PI decisions, provenance strata). The 924
+column below is not AI-independent.
+
 **Status: `P3_7_EXTERNAL_QUALIFICATION_BLOCKED`.** Nothing is frozen. `INFERENCE_AUTHORIZED=false`. CPU only.
 No record is human-verified. Externally qualified instances: **0**.
 

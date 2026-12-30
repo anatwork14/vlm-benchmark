@@ -18,7 +18,7 @@ from .common import canonical_json, read_json, read_jsonl, sha256_bytes
 WORK = Path("private/p3/p3_7")
 PACKAGE = WORK / "owner_package"
 RESULTS = WORK / "owner_results"
-PROJECTS = ("BIND-Natural", "BIND-v14-eval", "SCOPE", "STARLIGHT-Bench", "STARLIGHT-TEMPO", "STARLIGHT-confirm")
+PROJECTS = ("BIND-Natural", "BIND-v14-eval", "SCOPE", "STARLIGHT-Bench", "STARLIGHT-TEMPO", "STARLIGHT-confirm", "ORBIT")
 ARCHIVE = next(Path("private/p3/archive").glob("p3_5-*"))
 INVENTORIES = [Path("private/p3/p3_6/new/inventory.jsonl"), WORK / "english/inventory.jsonl", WORK / "english/inventory_more.jsonl",
                WORK / "redacted/inventory.jsonl", WORK / "derivatives/v1/inventory.jsonl"]

@@ -7,7 +7,7 @@ set -euo pipefail
 [ $# -ge 4 ] || { sed -n 2,6p "$0"; exit 2; }
 cd "$(dirname "$0")/../.."
 project=$1 revision=$2 included=$3; shift 3
-case " BIND-Natural BIND-v14-eval SCOPE STARLIGHT-Bench STARLIGHT-TEMPO STARLIGHT-confirm " in
+case " BIND-Natural BIND-v14-eval SCOPE STARLIGHT-Bench STARLIGHT-TEMPO STARLIGHT-confirm ORBIT " in
   *" $project "*) ;; *) echo "unknown project: $project"; exit 2;;
 esac
 pkg=private/p3/p3_7/owner_package out=private/p3/p3_7/owner_results

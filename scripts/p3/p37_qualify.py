@@ -20,7 +20,7 @@ from pathlib import Path
 from . import p37_correct as fix
 from . import overlap, p37_owner, screen
 from .common import INFERENCE_AUTHORIZED, canonical_json, sha256_bytes
-from .p36_qualify import (AUDIT_PER_CELL, EXTERNAL, QA_PER_IMAGE, TARGET, TASKS, audit_sample, dump, jl, licence_key,
+from .p36_qualify import (AUDIT_PER_CELL, QA_PER_IMAGE, TARGET, TASKS, audit_sample, dump, jl, licence_key,
                           select)
 from .p36_newsources import words
 from .pilot import reference_images
@@ -376,9 +376,9 @@ def cmd_build(out: Path) -> None:
         "images_redistributable": capped([r for r in rows if public_ok(r, docs, licences, charts)], groups),
         "balanced": balanced(local)}
     owner = p37_owner.RESULTS
-    received = {k: "NOT_RECEIVED" for k in EXTERNAL}
+    received = {k: "NOT_RECEIVED" for k in p37_owner.PROJECTS}
     if owner.exists() and any(owner.rglob("*")):
-        received = {k: "PRESENT_RUN_p37_owner_verify" for k in EXTERNAL}
+        received = {k: "PRESENT_RUN_p37_owner_verify" for k in p37_owner.PROJECTS}
     additions = [r for r in local if r["instance_id"] not in {b["instance_id"] for b in base}]
     digests = {"local_population.jsonl": dump(out / "local_population.jsonl", local),
                "additions.jsonl": dump(out / "additions.jsonl", additions),

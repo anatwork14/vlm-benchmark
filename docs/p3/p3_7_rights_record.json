@@ -1,0 +1,26 @@
+{
+ "recorded": "2026-12-30",
+ "VRDU-AdBuy": {
+  "classification": "conditional internal research candidate (PI decision)",
+  "evidence": [
+   {"url": "https://research.google/blog/advances-in-document-understanding/", "dated": "2023-08-09", "says": "announces the public release of the VRDU dataset and evaluation code under a Creative Commons license, linked to https://creativecommons.org/licenses/by/4.0/"},
+   {"url": "https://github.com/google-research-datasets/vrdu", "says": "no licence text and no LICENSE file; ad-buy forms are public documents from FCC PublicFiles; repository archived 2026-04-19"},
+   {"url": "https://github.com/google-research-datasets/vrdu/issues/3", "says": "asks under which licence the PDFs and annotations are released; open, no reply"}
+  ],
+  "scope": "The statement covers the release of the dataset and code. It does not name the annotations or the PDFs separately. The forms are third-party documents.",
+  "internal_research": "CONDITIONAL",
+  "redistribute_images": "NOT_ESTABLISHED",
+  "redistribute_annotations": "CONDITIONAL",
+  "privacy_clearance": "AI-redacted records: AI checks only; independent human inspection pending"
+ },
+ "charts (ChartQA and ChartQA rows of MMDocBench)": {
+  "rule": "classified by the publisher of each chart; the repository licence clears nothing by itself (PI decision)",
+  "OWID": {"status": "CONDITIONAL", "note": "preferred; charts crediting third-party data need that data's terms checked"},
+  "Pew": {"status": "CONDITIONAL", "note": "publisher terms not re-verified"},
+  "OECD": {"status": "CONDITIONAL", "note": "publisher terms not re-verified; most identified by file name"},
+  "Statista": {"status": "RIGHTS_PENDING", "note": "kept in the population, labelled separately, not qualifiable"},
+  "unidentified": {"status": "RIGHTS_PENDING", "note": "treated like Statista"},
+  "per_image_evidence": "private/p3/p3_7/charts/evidence.jsonl"
+ },
+ "SROIE": {"status": "BLOCKED", "note": "off the critical path (PI decision); no truncated annotation restored"}
+}

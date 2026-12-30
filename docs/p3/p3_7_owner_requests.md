@@ -1,9 +1,15 @@
-# P3.7 exclusion requests for the six project owners
+# P3.7 exclusion requests
 
-Status on 2026-12-29: **none sent by the dataset team, none received.** No agent that owns these projects was running in
-Herdr, so these are copy-ready. The dataset team does not open sealed populations; the owner runs the command.
+Status on 2026-12-30:
 
-## Common to all six
+| project | how it was sent | inventory received |
+|---|---|---|
+| ORBIT (added by the PI) | dispatched to the ORBIT agent in Herdr (pane `w6:p1`), 07:21 | yes, 07:50, verified (see [closeout](p3_7_closeout.md)) |
+| BIND-Natural, BIND-v14-eval, SCOPE, STARLIGHT-Bench, STARLIGHT-TEMPO, STARLIGHT-confirm | **not sent**: no running agent owns them; forward the message in each section below | no |
+
+The dataset team does not open sealed populations; the owner runs the command.
+
+## Common to all requests
 - **Run from:** the `vlm-benchmark-p3` checkout on this machine (paths below are relative to it). `.venv-p3` must exist.
 - **Candidate package:** `private/p3/p3_7/owner_package/`. Its size and digests are in `PACKAGE.json` there.
 - **Scope:** every image of the named population, all splits. Images inside parquet, zip or tar files are **not** read:
@@ -88,3 +94,9 @@ cd /home/anbui/projects/vlm-benchmark-p3
 bash scripts/p3/p37_owner_run.sh SCOPE "$(git -C ../scope rev-parse --short HEAD)" "all SCOPE images, every split" <SCOPE image dir(s)>
 Then send back the two SHA-256 lines it prints.
 ```
+
+## ORBIT
+- **Why:** completed inference and training experiments (PI decision, 2026-12-30).
+- **Required scope:** every image used for training, inference, probing or development, all phases and splits.
+- The message sent is the common command with `ORBIT`, `$(git -C ../orbit rev-parse --short HEAD)` and ORBIT's image
+  directories, plus: change nothing in the ORBIT repository, CPU only, name anything left out.
