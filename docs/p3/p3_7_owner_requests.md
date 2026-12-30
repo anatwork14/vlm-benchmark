@@ -29,6 +29,9 @@ The dataset team does not open sealed populations; the owner runs the command.
 - **On receipt:** every candidate that is not `distinct` is held, with its document family.
 - **What the files reveal:** a match shows that the owner holds that image. Share privately.
 
+The wrapper refuses the three sealed folders unless `OWNER_AUTHORIZES_SEALED` is set. In the three commands that set it,
+the owner fills it in; no agent may.
+
 ## STARLIGHT-confirm
 - **Responsible owner:** PI (sole committer of `trustworthy-vlm` in git history).
 - **Required scope:** the sealed tri-task confirmation set.
@@ -36,7 +39,7 @@ The dataset team does not open sealed populations; the owner runs the command.
 ```
 Please run the P3 overlap screen on STARLIGHT-confirm (the sealed tri-task confirmation set). We receive hashes and match decisions only.
 cd /home/anbui/projects/vlm-benchmark-p3
-bash scripts/p3/p37_owner_run.sh STARLIGHT-confirm "$(git -C ../trustworthy-vlm rev-parse --short HEAD)" "the sealed tri-task confirmation set" ../trustworthy-vlm/runs/starlight-tritask-confirm
+OWNER_AUTHORIZES_SEALED="<your name, date>" bash scripts/p3/p37_owner_run.sh STARLIGHT-confirm "$(git -C ../trustworthy-vlm rev-parse --short HEAD)" "the sealed tri-task confirmation set" ../trustworthy-vlm/runs/starlight-tritask-confirm
 Then send back the two SHA-256 lines it prints.
 ```
 
@@ -69,7 +72,7 @@ Then send back the two SHA-256 lines it prints.
 ```
 Please run the P3 overlap screen on BIND-v14-eval (the sealed v14 evaluation set). We receive hashes and match decisions only.
 cd /home/anbui/projects/vlm-benchmark-p3
-bash scripts/p3/p37_owner_run.sh BIND-v14-eval "<release or date>" "the sealed v14 evaluation set" ../data/bind_v14_pilot_eval_sealed
+OWNER_AUTHORIZES_SEALED="<your name, date>" bash scripts/p3/p37_owner_run.sh BIND-v14-eval "<release or date>" "the sealed v14 evaluation set" ../data/bind_v14_pilot_eval_sealed
 Then send back the two SHA-256 lines it prints.
 ```
 
@@ -80,7 +83,7 @@ Then send back the two SHA-256 lines it prints.
 ```
 Please run the P3 overlap screen on BIND-Natural (all BIND-Natural images including raw_private). We receive hashes and match decisions only.
 cd /home/anbui/projects/vlm-benchmark-p3
-bash scripts/p3/p37_owner_run.sh BIND-Natural "<release or date>" "all BIND-Natural images including raw_private" ../data/BIND-Natural-v1
+OWNER_AUTHORIZES_SEALED="<your name, date>" bash scripts/p3/p37_owner_run.sh BIND-Natural "<release or date>" "all BIND-Natural images including raw_private" ../data/BIND-Natural-v1
 Then send back the two SHA-256 lines it prints.
 ```
 
